@@ -1,7 +1,8 @@
 package project.model.services;
 
 import project.model.dto.response.EmployeeResponse;
-import project.model.entities.BaseEmployee;
+import project.model.entities.employees.BaseEmployee;
+import project.model.entities.employees.Teacher;
 
 public class Mapper {
 
@@ -9,7 +10,7 @@ public class Mapper {
         return new EmployeeResponse(
                 employee.getId(),
                 employee.getFullName(),
-                employee.getPosition(),
+                employee instanceof Teacher ? ((Teacher) employee).getPosition().name() : null ,
                 employee.getEmail().getValue(),
                 employee.getPhoneNumber().getValue(),
                 employee.getRole().name(),

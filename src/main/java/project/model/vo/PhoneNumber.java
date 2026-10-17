@@ -4,7 +4,7 @@ import java.util.regex.Pattern;
 
 public class PhoneNumber extends BaseVo{
 
-    private final static Pattern RUSSIAN_PHONE_NUMBER = Pattern.compile("^\\+79\\d{9}$\n");
+    private final static Pattern RUSSIAN_PHONE_NUMBER = Pattern.compile("^\\+79\\d{9}$");
 
     public PhoneNumber(String value) {
         super(value);

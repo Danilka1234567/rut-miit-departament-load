@@ -11,7 +11,7 @@ import project.configs.jwt.JwtService;
 import project.model.dto.request.LoginRequest;
 import project.model.dto.response.AuthResponse;
 import project.model.dto.response.EmployeeResponse;
-import project.model.entities.*;
+import project.model.entities.employees.BaseEmployee;
 import project.model.exceptions.InvalidLoginDataException;
 import project.model.exceptions.UserNotFoundException;
 import project.model.repository.EmployeeRepository;
