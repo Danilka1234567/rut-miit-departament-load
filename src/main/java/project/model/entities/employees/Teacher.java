@@ -1,4 +1,4 @@
-package project.model.entities;
+package project.model.entities.employees;
 
 
 import jakarta.persistence.*;
@@ -28,7 +28,7 @@ public class Teacher extends BaseEmployee {
     @CollectionTable(name = "professor_subjects",
             joinColumns = @JoinColumn(name = "professor_id"))
     @Column(name = "subject_name")
-    private List<String> subjects;
+    private List<String> disciplines;
 
     public Teacher(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
                    @NonNull PhoneNumber phoneNumber, Position position) {

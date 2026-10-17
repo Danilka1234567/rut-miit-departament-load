@@ -1,10 +1,11 @@
-package project.model.entities;
+package project.model.entities.employees;
 
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import project.model.entities.Approval;
+import project.model.entities.BaseEntity;
 import project.model.entities.enums.Statuses;
 import project.model.entities.enums.UserRole;
 import project.model.vo.Email;
@@ -12,7 +13,9 @@ import project.model.vo.PasswordHash;
 import project.model.vo.PhoneNumber;
 import project.model.vo.converters.EmailConverter;
 import project.model.vo.converters.PasswordHashConverter;
+import project.model.vo.converters.PhoneNumberConverter;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -22,11 +25,7 @@ import java.util.List;
 @Table(name = "employees")
 @DiscriminatorColumn(name = "role", discriminatorType = DiscriminatorType.STRING)
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-public abstract class BaseEmployee implements UserDetails {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public abstract class BaseEmployee extends BaseEntity implements UserDetails {
 
     @Setter
     @Column(nullable = false)
@@ -39,7 +38,7 @@ public abstract class BaseEmployee implements UserDetails {
 
     @Setter
     @Column(nullable = false, unique = true)
-    @Convert(converter = PhoneNumber.class)
+    @Convert(converter = PhoneNumberConverter.class)
     private PhoneNumber phoneNumber;
 
     @Setter
@@ -52,32 +51,29 @@ public abstract class BaseEmployee implements UserDetails {
     @Enumerated(EnumType.STRING)
     private Statuses status;
 
+    @Setter
+    @OneToMany(mappedBy = "employee", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Approval> approvals = new ArrayList<>();
+
     public BaseEmployee(){
+        super();
         status = Statuses.ACTIVE;
     }
 
     public BaseEmployee(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
                         @NonNull PhoneNumber phoneNumber){
-        super();
+        this();
         this.fullName = fullName;
         this.passwordHash = passwordHash;
         this.email = email;
         this.phoneNumber = phoneNumber;
     }
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(getRole().name()));
-    }
-
     public abstract UserRole getRole();
 
-    public void setId(@NonNull Long id){
-        if (this.id != null)
-            throw new IllegalArgumentException(
-                    "Уже установленный айди нельзя поменять!"
-            );
-        this.id = id;
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(getRole());
     }
 
     @Override
@@ -109,4 +105,5 @@ public abstract class BaseEmployee implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
+
 }

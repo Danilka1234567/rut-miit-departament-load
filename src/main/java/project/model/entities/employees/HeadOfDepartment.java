@@ -1,4 +1,4 @@
-package project.model.entities;
+package project.model.entities.employees;
 
 
 import jakarta.persistence.DiscriminatorValue;

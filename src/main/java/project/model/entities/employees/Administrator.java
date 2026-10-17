@@ -1,4 +1,4 @@
-package project.model.entities;
+package project.model.entities.employees;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -14,15 +14,14 @@ import project.model.vo.PhoneNumber;
 @DiscriminatorValue(UserRole.Values.ADMIN)
 public class Administrator extends BaseEmployee{
 
-    @Override
-    public UserRole getRole() {
-        return UserRole.ADMIN;
-    }
-
     public Administrator(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
                          @NonNull PhoneNumber phoneNumber) {
         super(fullName, passwordHash, email, phoneNumber);
     }
 
+    @Override
+    public UserRole getRole() {
+        return UserRole.ADMIN;
+    }
 
 }

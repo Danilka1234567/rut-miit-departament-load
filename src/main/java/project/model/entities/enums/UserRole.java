@@ -1,11 +1,12 @@
 package project.model.entities.enums;
 
-import project.model.entities.*;
+import org.springframework.security.core.GrantedAuthority;
+import project.model.entities.employees.*;
 import project.model.vo.Email;
 import project.model.vo.PasswordHash;
 import project.model.vo.PhoneNumber;
 
-public enum UserRole implements ParseableEnum{
+public enum UserRole implements ParseableEnum, GrantedAuthority {
 
     DEAN(Values.DEAN){
         @Override
@@ -59,6 +60,12 @@ public enum UserRole implements ParseableEnum{
 
     public abstract BaseEmployee create(String fullName, Email email, PasswordHash passwordHash,
                                         PhoneNumber phoneNumber, Position position);
+
+    @Override
+    public String getAuthority() {
+        return "ROLE_" + name();
+    }
+
 
     public static class Values{
         public final static String TEACHER = "TEACHER";
