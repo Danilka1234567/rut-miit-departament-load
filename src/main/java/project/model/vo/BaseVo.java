@@ -14,7 +14,7 @@ public abstract class BaseVo {
 
     public BaseVo(String value){
 
-        if (! isValid(value)){
+        if (value == null || ! isValid(value)){
             throw new ValidationError(
                   "Invalid format",
                   getClass().getSimpleName().toLowerCase(),

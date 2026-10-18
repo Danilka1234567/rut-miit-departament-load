@@ -3,6 +3,7 @@ package project.model.entities.enums;
 public enum Statuses implements ParseableEnum{
 
     ACTIVE,
+    REJECTED,
     PENDING_CREATE,
     PENDING_UPDATE,
     PENDING_DELETE;

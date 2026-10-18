@@ -76,5 +76,18 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(responseBody, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
+    @ExceptionHandler(HasPendingRequestException.class)
+    public ResponseEntity<ErrorResponse> handlePendingRequestError(HasPendingRequestException e){
+        ErrorResponse responseBody = new ErrorResponse(
+                "HAS_PENDING_REQUEST",
+                e.getMessage(),
+                e.getFields(),
+                "",
+                UUID.randomUUID().toString()
+        );
+
+        return new ResponseEntity<>(responseBody, HttpStatus.valueOf(409));
+    }
+
     /// to-do: допилить ошибки workload_conflict и distribution_invalid
 }

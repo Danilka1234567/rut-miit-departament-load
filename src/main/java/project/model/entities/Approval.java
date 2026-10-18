@@ -3,8 +3,9 @@ package project.model.entities;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import project.model.dto.PendingEmployeeData;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.enums.Kind;
 import project.model.entities.enums.Statuses;
@@ -30,29 +31,37 @@ public class Approval {
     private Statuses status;
 
     @Column(nullable = false)
+    private boolean sent = false;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private PendingEmployeeData before;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private PendingEmployeeData after;
+
+    @Column(nullable = false)
     @Setter(AccessLevel.NONE)
     @CreationTimestamp
     private Instant createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "discipline_id")
+    @JoinColumn(name = "discipline_id", nullable = true)
     private Discipline discipline;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee_id")
+    @JoinColumn(name = "employee_id", nullable = true)
     private BaseEmployee employee;
 
-    public Approval(@NonNull Kind kind, @NonNull Statuses status, Discipline discipline) {
+    public Approval(@NonNull Kind kind, @NonNull Statuses status,
+                    Discipline discipline, BaseEmployee employee, PendingEmployeeData before,
+                    PendingEmployeeData after) {
         this.kind = kind;
         this.status = status;
         this.discipline = discipline;
-        employee = null;
-    }
-
-    public Approval(@NonNull Kind kind, @NonNull Statuses status, BaseEmployee employee){
-        this.kind = kind;
-        this.status = status;
         this.employee = employee;
-        discipline = null;
+        this.after = after;
+        this.before = before;
     }
 }
