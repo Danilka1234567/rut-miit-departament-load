@@ -55,7 +55,6 @@ public class AdminController {
 
     @PostMapping()
     public HttpStatus registerNewEmployee(@RequestBody EmployeeRequest request){
-        adminService.testAsync();
         adminService.register(request);
         return HttpStatus.ACCEPTED;
     }

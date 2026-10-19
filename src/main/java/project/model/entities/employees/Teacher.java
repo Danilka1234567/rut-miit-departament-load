@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
+import project.model.entities.Discipline;
 import project.model.entities.enums.Position;
 import project.model.entities.enums.UserRole;
 import project.model.vo.Email;
@@ -24,11 +25,9 @@ public class Teacher extends BaseEmployee {
     @Enumerated(EnumType.STRING)
     private Position position;
 
-    @ElementCollection
-    @CollectionTable(name = "professor_subjects",
-            joinColumns = @JoinColumn(name = "professor_id"))
-    @Column(name = "subject_name")
-    private List<String> disciplines;
+    @OneToMany
+    @JoinColumn(name = "discipline_id")
+    private List<Discipline> disciplines;
 
     public Teacher(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
                    @NonNull PhoneNumber phoneNumber, Position position) {

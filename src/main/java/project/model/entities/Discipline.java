@@ -1,12 +1,10 @@
 package project.model.entities;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import project.model.entities.employees.Teacher;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +32,14 @@ public class Discipline extends BaseEntity{
 
     @OneToMany(mappedBy = "discipline", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Approval> approvals = new ArrayList<>();
+
+    @ManyToOne()
+    private Teacher teacher;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "discipline_groups")
+    @Column(name = "group_name")
+    private List<String> groups;
 
     public Discipline(String name, int semester, int lectureHours, int practiceHours, int labHours) {
         this.name = name;
