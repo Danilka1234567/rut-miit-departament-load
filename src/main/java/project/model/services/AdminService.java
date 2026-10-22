@@ -4,11 +4,12 @@ import lombok.NonNull;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import project.model.dto.PendingEmployeeData;
+import project.model.dto.EmployeeData;
 import project.model.dto.response.EmployeeResponse;
 import project.model.dto.request.EmployeeRequest;
 import project.model.entities.employees.BaseEmployee;
@@ -66,7 +67,7 @@ public class AdminService {
         BaseEmployee employee = role.create(request.getFullName(),email, passwordHash,
                 phone, position);
 
-        approvalService.sendUserCreateRequest(PendingEmployeeData.fromEmployee(employee));
+        approvalService.sendUserCreateRequest(EmployeeData.fromEmployee(employee));
     }
 
     public EmployeeResponse getEmployeeById(@NonNull Long id){
@@ -81,11 +82,15 @@ public class AdminService {
         return Mapper.mapEmployeeToResponse(employee);
     }
 
-    public Page<EmployeeResponse> getEmployeesPage(Pageable pageable, Status status){
+    public Page<EmployeeResponse> getEmployeesPage(int limit, int offset, Status status){
+        int safeLimit = Math.max(limit, 1);
+        int safeOffset = Math.max(offset, 0);
+        int page = safeLimit / safeOffset;
+        Pageable pageable = PageRequest.of(page, safeLimit);
         return employeeRepository.findAllByStatus(pageable, status).map(Mapper::mapEmployeeToResponse);
     }
 
-    /// to-do: добавить подтверждение через зав. кафедры бляяяяяяяяяяяяяяяяяяяяяяяяяяьб
+
     public void updateEmployeeInfo(EmployeeRequest request, Long id){
 
         if (approvalRepository.existsByEmployeeIdAndStatus(id, Status.PENDING)){
@@ -104,8 +109,8 @@ public class AdminService {
                 )
         );
 
-        PendingEmployeeData before = new PendingEmployeeData();
-        PendingEmployeeData after = new PendingEmployeeData();
+        EmployeeData before = new EmployeeData();
+        EmployeeData after = new EmployeeData();
         if (request.getFullName() != null){
             before.setFullName(employeeFromDb.getFullName());
             employeeFromDb.setFullName(request.getFullName());
@@ -163,7 +168,7 @@ public class AdminService {
         approvalService.sendUserUpdateRequest(employeeFromDb, before, after);
     }
 
-    /// to-do: добавить подтверждение зав. кафедрой
+
     public void deleteEmployee(Long id){
 
         if (approvalRepository.existsByEmployeeIdAndStatus(id, Status.PENDING)){

@@ -30,13 +30,7 @@ public class AdminController {
 
         Status statusEnum = status != null ? Status.fromString(status) : null;
 
-        int safeLimit = Math.max(1, limit);
-        int safeOffset = Math.max(0 ,offset);
-
-        int page =  safeOffset / safeLimit ;
-        Pageable pageable = PageRequest.of(page, safeLimit);
-
-        Page<EmployeeResponse> employeesPage = adminService.getEmployeesPage(pageable, statusEnum);
+        Page<EmployeeResponse> employeesPage = adminService.getEmployeesPage(limit, offset, statusEnum);
 
         EmployeeSearchResponse responseBody = new EmployeeSearchResponse(
                 employeesPage.getContent(),
