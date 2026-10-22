@@ -2,11 +2,9 @@ package project.model.entities.enums;
 
 public enum Status implements ParseableEnum{
 
-    ACTIVE,
+    APPROVED,
     REJECTED,
-    PENDING_CREATE,
-    PENDING_UPDATE,
-    PENDING_DELETE;
+    PENDING;
 
     public static Status fromString(String value){
         return ParseableEnum.fromString(

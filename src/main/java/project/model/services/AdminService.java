@@ -88,7 +88,7 @@ public class AdminService {
     /// to-do: добавить подтверждение через зав. кафедры бляяяяяяяяяяяяяяяяяяяяяяяяяяьб
     public void updateEmployeeInfo(EmployeeRequest request, Long id){
 
-        if (approvalRepository.existsByEmployeeIdAndStatus(id, Status.PENDING_UPDATE)){
+        if (approvalRepository.existsByEmployeeIdAndStatus(id, Status.PENDING)){
             throw new HasPendingRequestException(
                     "Заявка на обновление этого пользователя уже создана",
                     "id",
@@ -166,7 +166,7 @@ public class AdminService {
     /// to-do: добавить подтверждение зав. кафедрой
     public void deleteEmployee(Long id){
 
-        if (approvalRepository.existsByEmployeeIdAndStatus(id, Status.PENDING_DELETE)){
+        if (approvalRepository.existsByEmployeeIdAndStatus(id, Status.PENDING)){
             throw new HasPendingRequestException(
                     "Заявка на удаление этого пользователя уже создана",
                     "id",

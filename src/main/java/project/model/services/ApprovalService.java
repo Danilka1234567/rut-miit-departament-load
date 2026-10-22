@@ -25,7 +25,7 @@ public class ApprovalService {
 
         Approval approval = new Approval(
                 Kind.USER_CREATE,
-                Status.PENDING_CREATE,
+                Status.PENDING,
                 null,
                 null,
                 null,
@@ -34,7 +34,7 @@ public class ApprovalService {
 
         if (approvalRepository.existsByKindAndStatusAndAfter(
                 Kind.USER_CREATE,
-                Status.PENDING_CREATE,
+                Status.PENDING,
                 employeeData
         )){
             throw new HasPendingRequestException(
@@ -53,7 +53,7 @@ public class ApprovalService {
     protected void sendUserDeleteRequest(BaseEmployee employee){
         Approval approval = new Approval(
                 Kind.USER_DELETE,
-                Status.PENDING_DELETE,
+                Status.PENDING,
                 null,
                 employee,
                 null,
@@ -82,7 +82,7 @@ public class ApprovalService {
 
         Approval approval = new Approval(
                 Kind.USER_UPDATE,
-                Status.PENDING_UPDATE,
+                Status.PENDING,
                 null,
                 employee,
                 before,
