@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.springframework.beans.factory.annotation.Autowired;
 import project.model.dto.PendingEmployeeData;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.enums.Kind;
@@ -55,6 +56,7 @@ public class Approval {
     @JoinColumn(name = "employee_id", nullable = true)
     private BaseEmployee employee;
 
+    @Autowired
     public Approval(@NonNull Kind kind, @NonNull Statuses status,
                     Discipline discipline, BaseEmployee employee, PendingEmployeeData before,
                     PendingEmployeeData after) {

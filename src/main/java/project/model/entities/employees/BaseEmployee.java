@@ -2,6 +2,7 @@ package project.model.entities.employees;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import project.model.entities.Approval;
@@ -62,6 +63,7 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
         status = Statuses.ACTIVE;
     }
 
+    @Autowired
     public BaseEmployee(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
                         @NonNull PhoneNumber phoneNumber){
         this();

@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
 import project.model.entities.Discipline;
 import project.model.entities.enums.Position;
 import project.model.entities.enums.UserRole;
@@ -29,6 +30,7 @@ public class Teacher extends BaseEmployee {
     @JoinColumn(name = "discipline_id")
     private List<Discipline> disciplines;
 
+    @Autowired
     public Teacher(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
                    @NonNull PhoneNumber phoneNumber, Position position) {
         super(fullName, passwordHash, email, phoneNumber);

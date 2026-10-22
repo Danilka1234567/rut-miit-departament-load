@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
 import project.model.entities.employees.Teacher;
 
 import java.util.ArrayList;
@@ -41,6 +42,7 @@ public class Discipline extends BaseEntity{
     @Column(name = "group_name")
     private List<String> groups;
 
+    @Autowired
     public Discipline(String name, int semester, int lectureHours, int practiceHours, int labHours) {
         this.name = name;
         this.semester = semester;
