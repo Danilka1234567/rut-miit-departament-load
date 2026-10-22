@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import project.model.dto.PendingEmployeeData;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.enums.Kind;
-import project.model.entities.enums.Statuses;
+import project.model.entities.enums.Status;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -30,7 +30,7 @@ public class Approval {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Statuses status;
+    private Status status;
 
     @Column(nullable = false)
     private boolean sent = false;
@@ -57,7 +57,7 @@ public class Approval {
     private BaseEmployee employee;
 
     @Autowired
-    public Approval(@NonNull Kind kind, @NonNull Statuses status,
+    public Approval(@NonNull Kind kind, @NonNull Status status,
                     Discipline discipline, BaseEmployee employee, PendingEmployeeData before,
                     PendingEmployeeData after) {
         this.kind = kind;

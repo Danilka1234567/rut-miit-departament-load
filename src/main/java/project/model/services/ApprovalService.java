@@ -1,6 +1,5 @@
 package project.model.services;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -10,11 +9,9 @@ import project.model.dto.PendingEmployeeData;
 import project.model.entities.Approval;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.enums.Kind;
-import project.model.entities.enums.Statuses;
+import project.model.entities.enums.Status;
 import project.model.exceptions.HasPendingRequestException;
 import project.model.repository.ApprovalRepository;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +25,7 @@ public class ApprovalService {
 
         Approval approval = new Approval(
                 Kind.USER_CREATE,
-                Statuses.PENDING_CREATE,
+                Status.PENDING_CREATE,
                 null,
                 null,
                 null,
@@ -37,7 +34,7 @@ public class ApprovalService {
 
         if (approvalRepository.existsByKindAndStatusAndAfter(
                 Kind.USER_CREATE,
-                Statuses.PENDING_CREATE,
+                Status.PENDING_CREATE,
                 employeeData
         )){
             throw new HasPendingRequestException(
@@ -56,7 +53,7 @@ public class ApprovalService {
     protected void sendUserDeleteRequest(BaseEmployee employee){
         Approval approval = new Approval(
                 Kind.USER_DELETE,
-                Statuses.PENDING_DELETE,
+                Status.PENDING_DELETE,
                 null,
                 employee,
                 null,
@@ -85,7 +82,7 @@ public class ApprovalService {
 
         Approval approval = new Approval(
                 Kind.USER_UPDATE,
-                Statuses.PENDING_UPDATE,
+                Status.PENDING_UPDATE,
                 null,
                 employee,
                 before,

@@ -1,6 +1,5 @@
 package project.controllers;
 
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -11,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import project.model.dto.request.EmployeeRequest;
 import project.model.dto.response.EmployeeResponse;
 import project.model.dto.response.EmployeeSearchResponse;
-import project.model.entities.enums.Statuses;
+import project.model.entities.enums.Status;
 import project.model.services.AdminService;
 
 
@@ -29,7 +28,7 @@ public class AdminController {
             @RequestParam(defaultValue = "10") int limit,
             @RequestParam(defaultValue = "0") int offset){
 
-        Statuses statusEnum = status != null ? Statuses.fromString(status) : null;
+        Status statusEnum = status != null ? Status.fromString(status) : null;
 
         int safeLimit = Math.max(1, limit);
         int safeOffset = Math.max(0 ,offset);

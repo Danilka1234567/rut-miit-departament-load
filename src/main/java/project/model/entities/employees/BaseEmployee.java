@@ -7,7 +7,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import project.model.entities.Approval;
 import project.model.entities.BaseEntity;
-import project.model.entities.enums.Statuses;
+import project.model.entities.enums.Status;
 import project.model.entities.enums.UserRole;
 import project.model.vo.Email;
 import project.model.vo.PasswordHash;
@@ -52,7 +52,7 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
     @Setter
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private Statuses status;
+    private Status status;
 
     @Setter
     @OneToMany(mappedBy = "employee", cascade = CascadeType.REMOVE, orphanRemoval = true)
@@ -60,7 +60,7 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
 
     public BaseEmployee(){
         super();
-        status = Statuses.ACTIVE;
+        status = Status.ACTIVE;
     }
 
     @Autowired

@@ -14,7 +14,7 @@ import project.model.dto.request.EmployeeRequest;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.employees.Teacher;
 import project.model.entities.enums.Position;
-import project.model.entities.enums.Statuses;
+import project.model.entities.enums.Status;
 import project.model.entities.enums.UserRole;
 import project.model.exceptions.HasPendingRequestException;
 import project.model.exceptions.IllegalDuplicateException;
@@ -81,14 +81,14 @@ public class AdminService {
         return Mapper.mapEmployeeToResponse(employee);
     }
 
-    public Page<EmployeeResponse> getEmployeesPage(Pageable pageable, Statuses status){
+    public Page<EmployeeResponse> getEmployeesPage(Pageable pageable, Status status){
         return employeeRepository.findAllByStatus(pageable, status).map(Mapper::mapEmployeeToResponse);
     }
 
     /// to-do: добавить подтверждение через зав. кафедры бляяяяяяяяяяяяяяяяяяяяяяяяяяьб
     public void updateEmployeeInfo(EmployeeRequest request, Long id){
 
-        if (approvalRepository.existsByEmployeeIdAndStatus(id, Statuses.PENDING_UPDATE)){
+        if (approvalRepository.existsByEmployeeIdAndStatus(id, Status.PENDING_UPDATE)){
             throw new HasPendingRequestException(
                     "Заявка на обновление этого пользователя уже создана",
                     "id",
@@ -166,7 +166,7 @@ public class AdminService {
     /// to-do: добавить подтверждение зав. кафедрой
     public void deleteEmployee(Long id){
 
-        if (approvalRepository.existsByEmployeeIdAndStatus(id, Statuses.PENDING_DELETE)){
+        if (approvalRepository.existsByEmployeeIdAndStatus(id, Status.PENDING_DELETE)){
             throw new HasPendingRequestException(
                     "Заявка на удаление этого пользователя уже создана",
                     "id",

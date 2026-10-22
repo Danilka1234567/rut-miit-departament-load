@@ -1,6 +1,6 @@
 package project.model.entities.enums;
 
-public enum Statuses implements ParseableEnum{
+public enum Status implements ParseableEnum{
 
     ACTIVE,
     REJECTED,
@@ -8,9 +8,9 @@ public enum Statuses implements ParseableEnum{
     PENDING_UPDATE,
     PENDING_DELETE;
 
-    public static Statuses fromString(String value){
+    public static Status fromString(String value){
         return ParseableEnum.fromString(
-                Statuses.class,
+                Status.class,
                 value,
                 "status",
                 "Такого статуса не существует",

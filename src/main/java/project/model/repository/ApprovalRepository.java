@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import project.model.dto.PendingEmployeeData;
 import project.model.entities.Approval;
 import project.model.entities.enums.Kind;
-import project.model.entities.enums.Statuses;
+import project.model.entities.enums.Status;
 
 import java.util.List;
 
@@ -21,15 +21,15 @@ public interface ApprovalRepository extends CrudRepository<Approval, Long> {
     @Query("SELECT a FROM Approval a LEFT JOIN FETCH a.employee LEFT JOIN FETCH a.discipline WHERE a.sent = false ORDER BY a.createdAt ASC")
     List<Approval> findAllBySentFalseOrderByCreatedAtAsc();
 
-    List<Approval> findAllByStatusAndKind(Statuses status, Kind kind);
+    List<Approval> findAllByStatusAndKind(Status status, Kind kind);
 
     @Modifying(clearAutomatically = true)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     @Query("UPDATE Approval a SET a.sent = true WHERE a.id = :id")
     int updateSentTrueById(@Param("id") Long id);
 
-    boolean existsByEmployeeIdAndStatus(Long employeeId, Statuses status);
+    boolean existsByEmployeeIdAndStatus(Long employeeId, Status status);
 
-    boolean existsByKindAndStatusAndAfter(Kind kind, Statuses status, PendingEmployeeData after);
+    boolean existsByKindAndStatusAndAfter(Kind kind, Status status, PendingEmployeeData after);
 
 }
