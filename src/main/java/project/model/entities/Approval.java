@@ -11,6 +11,7 @@ import project.model.entities.enums.Kind;
 import project.model.entities.enums.Statuses;
 
 import java.time.Instant;
+import java.util.Objects;
 
 @Entity
 @Getter
@@ -63,5 +64,27 @@ public class Approval {
         this.employee = employee;
         this.after = after;
         this.before = before;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (! (obj instanceof Approval appr)) return false;
+
+        if (id != null && appr.getId() != null)
+            return id.equals(appr.getId());
+
+        return Objects.equals(kind, appr.getKind()) && Objects.equals(status, appr.getStatus())
+                && Objects.equals(before, appr.getBefore()) && Objects.equals(after, appr.getAfter())
+                && Objects.equals(employee, appr.getEmployee()) && Objects.equals(discipline, appr.getDiscipline());
+    }
+
+    @Override
+    public int hashCode() {
+        if (id != null) {
+            return Objects.hash(id);
+        }
+
+        return Objects.hash(kind, status, before, after, employee, discipline);
     }
 }

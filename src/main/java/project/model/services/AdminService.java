@@ -34,9 +34,7 @@ public class AdminService {
     private final PasswordEncoder passwordEncoder;
     private final ApprovalService approvalService;
     private final ApprovalRepository approvalRepository;
-    ///to-do:
-    /// 1. Логику отправки на утверждение зав. кафедры
-    /// 2. Добавить выброс ошибки HAS_PENDING_REQUEST
+
     @Transactional
     public void register(EmployeeRequest request){
 

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import project.model.entities.Approval;
+import project.model.entities.enums.Kind;
 import project.model.entities.enums.Statuses;
 
 import java.util.List;
@@ -18,6 +19,8 @@ public interface ApprovalRepository extends CrudRepository<Approval, Long> {
 
     @Query("SELECT a FROM Approval a LEFT JOIN FETCH a.employee LEFT JOIN FETCH a.discipline WHERE a.sent = false ORDER BY a.createdAt ASC")
     List<Approval> findAllBySentFalseOrderByCreatedAtAsc();
+
+    List<Approval> findAllByStatusAndKind(Statuses status, Kind kind);
 
     @Modifying(clearAutomatically = true)
     @Transactional(propagation = Propagation.REQUIRES_NEW)

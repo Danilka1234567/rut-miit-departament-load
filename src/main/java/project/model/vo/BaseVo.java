@@ -4,8 +4,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import project.model.exceptions.ValidationError;
 
-import java.util.Map;
-
 @EqualsAndHashCode
 @Getter
 public abstract class BaseVo {

@@ -22,6 +22,7 @@ import java.util.List;
 
 @Getter
 @Entity
+@EqualsAndHashCode(callSuper = false, onlyExplicitlyIncluded = true)
 @Table(name = "employees")
 @DiscriminatorColumn(name = "role", discriminatorType = DiscriminatorType.STRING)
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -32,6 +33,7 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
     private String fullName;
 
     @Setter
+    @EqualsAndHashCode.Include
     @Column(nullable = false, unique = true)
     @Convert(converter = EmailConverter.class)
     private Email email;

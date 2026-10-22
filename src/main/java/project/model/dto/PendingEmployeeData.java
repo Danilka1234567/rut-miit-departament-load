@@ -12,6 +12,7 @@ import project.model.vo.PhoneNumber;
 @Getter
 @Setter
 @NoArgsConstructor()
+@EqualsAndHashCode
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class PendingEmployeeData {
 

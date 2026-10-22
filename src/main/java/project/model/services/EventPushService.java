@@ -63,7 +63,7 @@ public class EventPushService {
         }
     }
 
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     @Async
     public void onApprovalCreated(ApprovalCreatedDto dto){
         broadcast(dto.id(), dto.kind(), dto);
