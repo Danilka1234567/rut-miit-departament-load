@@ -9,6 +9,7 @@ import project.model.entities.employees.Teacher;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @NoArgsConstructor
@@ -55,4 +56,22 @@ public class Discipline extends BaseEntity{
         return lectureHours + practiceHours + labHours;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if ( ! (obj instanceof Discipline discipline)) return false;
+
+        if (discipline.getId() != null && getId() != null)
+            return Objects.equals(discipline.getId(), getId());
+
+        return Objects.equals(name, discipline.getName()) && Objects.equals(semester, discipline.getSemester());
+    }
+
+    @Override
+    public int hashCode() {
+        if( getId() != null)
+            return Objects.hash(getId());
+
+        return Objects.hash(name, semester);
+    }
 }

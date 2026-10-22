@@ -35,12 +35,11 @@ public class ApprovalService {
                 employeeData
         );
 
-        List<Approval> userCreatePendingApprovals = approvalRepository.findAllByStatusAndKind(
-                Statuses.PENDING_CREATE, Kind.USER_CREATE
-        );
-
-
-        if (userCreatePendingApprovals.contains(approval)){
+        if (approvalRepository.existsByKindAndStatusAndAfter(
+                Kind.USER_CREATE,
+                Statuses.PENDING_CREATE,
+                employeeData
+        )){
             throw new HasPendingRequestException(
                     "Заявка на создание такого пользователя уже создана!",
                     "approval",

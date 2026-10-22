@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import project.model.dto.PendingEmployeeData;
 import project.model.entities.Approval;
 import project.model.entities.enums.Kind;
 import project.model.entities.enums.Statuses;
@@ -28,5 +29,7 @@ public interface ApprovalRepository extends CrudRepository<Approval, Long> {
     int updateSentTrueById(@Param("id") Long id);
 
     boolean existsByEmployeeIdAndStatus(Long employeeId, Statuses status);
+
+    boolean existsByKindAndStatusAndAfter(Kind kind, Statuses status, PendingEmployeeData after);
 
 }
