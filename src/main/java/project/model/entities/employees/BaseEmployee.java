@@ -55,15 +55,14 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
     private Status status;
 
     @Setter
-    @OneToMany(mappedBy = "employee", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "employee")
     private List<Approval> approvals = new ArrayList<>();
 
     public BaseEmployee(){
         super();
-        status = Status.ACTIVE;
+        status = Status.APPROVED;
     }
 
-    @Autowired
     public BaseEmployee(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
                         @NonNull PhoneNumber phoneNumber){
         this();
@@ -71,6 +70,13 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
         this.passwordHash = passwordHash;
         this.email = email;
         this.phoneNumber = phoneNumber;
+    }
+
+    @Autowired
+    public BaseEmployee(@NonNull Long id, @NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
+                        @NonNull PhoneNumber phoneNumber){
+        this(fullName, passwordHash, email, phoneNumber);
+        this.id = id;
     }
 
     public abstract UserRole getRole();

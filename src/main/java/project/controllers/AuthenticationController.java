@@ -24,12 +24,6 @@ public class AuthenticationController {
         return ResponseEntity.ok(responseBody);
     }
 
-//    @PostMapping("/register")
-//    public ResponseEntity<RegisterResponse> register(@RequestBody RegisterRequest request){
-//        RegisterResponse responseBody = authService.register(request);
-//        return new ResponseEntity<>(responseBody, HttpStatus.CREATED);
-//    }
-
     @GetMapping("/me")
     public ResponseEntity<EmployeeResponse> getCurrentUser(@AuthenticationPrincipal
                                                             UserDetails userDetails){

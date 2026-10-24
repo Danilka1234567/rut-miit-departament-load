@@ -2,35 +2,33 @@ package project.controllers;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import project.model.dto.request.EmployeeRequest;
 import project.model.dto.response.EmployeeResponse;
 import project.model.dto.response.EmployeeSearchResponse;
+import project.model.entities.employees.BaseEmployee;
 import project.model.entities.enums.Status;
-import project.model.services.AdminService;
+import project.model.services.EmployeeApprovalService;
+import project.model.services.EmployeeService;
+import project.model.services.Mapper;
 
 
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
-public class AdminController {
+public class EmployeeController {
 
-    private final AdminService adminService;
+    private final EmployeeService employeeService;
+    private final EmployeeApprovalService employeeApprovalService;
 
-    @GetMapping("/users")
+    @GetMapping()
     public ResponseEntity<EmployeeSearchResponse> getEmployeesPage(
-            @RequestParam(required = false, defaultValue = "") String q,
-            @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "10") int limit,
             @RequestParam(defaultValue = "0") int offset){
 
-        Status statusEnum = status != null ? Status.fromString(status) : null;
-
-        Page<EmployeeResponse> employeesPage = adminService.getEmployeesPage(limit, offset, statusEnum);
+        Page<EmployeeResponse> employeesPage = employeeService.getEmployeesPage(limit, offset);
 
         EmployeeSearchResponse responseBody = new EmployeeSearchResponse(
                 employeesPage.getContent(),
@@ -42,27 +40,27 @@ public class AdminController {
 
     @GetMapping("/{id}")
     public ResponseEntity<EmployeeResponse> getEmployee(@PathVariable Long id){
-        EmployeeResponse responseBody = adminService.getEmployeeById(id);
-        return ResponseEntity.ok(responseBody);
+        BaseEmployee employee = employeeService.getEmployeeById(id);
+        return ResponseEntity.ok(Mapper.mapEmployeeToResponse(employee));
     }
 
 
     @PostMapping()
     public HttpStatus registerNewEmployee(@RequestBody EmployeeRequest request){
-        adminService.register(request);
+        employeeApprovalService.sendEmployeeCreateApproval(request);
         return HttpStatus.ACCEPTED;
     }
 
 
     @PatchMapping("/{id}")
     public HttpStatus updateEmployeeInfo(@PathVariable Long id, @RequestBody EmployeeRequest employeeRequest){
-        adminService.updateEmployeeInfo(employeeRequest, id);
+        employeeApprovalService.sendUpdateEmployeeApproval(employeeRequest, id);
         return HttpStatus.ACCEPTED;
     }
 
     @DeleteMapping("/{id}")
     public HttpStatus deleteEmployee(@PathVariable Long id){
-        adminService.deleteEmployee(id);
+        employeeApprovalService.sendDeleteEmployeeApproval(id);
         return HttpStatus.ACCEPTED;
     }
 }

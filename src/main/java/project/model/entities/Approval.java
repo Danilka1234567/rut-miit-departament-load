@@ -4,9 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
-import org.springframework.beans.factory.annotation.Autowired;
-import project.model.dto.PendingEmployeeData;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.enums.Kind;
 import project.model.entities.enums.Status;
@@ -37,11 +37,11 @@ public class Approval {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
-    private PendingEmployeeData before;
+    private ApprovalEmployeeData before;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
-    private PendingEmployeeData after;
+    private ApprovalEmployeeData after;
 
     @Column(nullable = false)
     @Setter(AccessLevel.NONE)
@@ -52,14 +52,15 @@ public class Approval {
     @JoinColumn(name = "discipline_id", nullable = true)
     private Discipline discipline;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "employee_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private BaseEmployee employee;
 
-    @Autowired
+
     public Approval(@NonNull Kind kind, @NonNull Status status,
-                    Discipline discipline, BaseEmployee employee, PendingEmployeeData before,
-                    PendingEmployeeData after) {
+                    Discipline discipline, BaseEmployee employee, ApprovalEmployeeData before,
+                    ApprovalEmployeeData after) {
         this.kind = kind;
         this.status = status;
         this.discipline = discipline;

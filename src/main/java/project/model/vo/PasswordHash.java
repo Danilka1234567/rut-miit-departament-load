@@ -1,8 +1,13 @@
 package project.model.vo;
 
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import lombok.EqualsAndHashCode;
+
+@EqualsAndHashCode(callSuper = true)
 public class PasswordHash extends BaseVo {
 
+    @JsonCreator
     public PasswordHash(String value) {
         super(value);
     }

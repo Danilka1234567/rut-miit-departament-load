@@ -61,6 +61,13 @@ public enum UserRole implements ParseableEnum, GrantedAuthority {
     public abstract BaseEmployee create(String fullName, Email email, PasswordHash passwordHash,
                                         PhoneNumber phoneNumber, Position position);
 
+    public BaseEmployee create(Long id, String fullName, Email email, PasswordHash passwordHash,
+                                        PhoneNumber phoneNumber, Position position){
+        BaseEmployee employee = create(fullName, email, passwordHash, phoneNumber, position);
+        employee.setId(id);
+        return employee;
+    }
+
     @Override
     public String getAuthority() {
         return "ROLE_" + name();
