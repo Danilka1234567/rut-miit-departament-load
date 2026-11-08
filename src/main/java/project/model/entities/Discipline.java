@@ -6,22 +6,27 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
 import project.model.entities.employees.Teacher;
+import project.model.vo.Semester;
+import project.model.vo.converters.SemesterConverter;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @NoArgsConstructor
 @Getter
 @Setter
+@Table(name = "disciplines")
 public class Discipline extends BaseEntity{
 
     @Column(nullable = false)
     private String name;
 
     @Column(nullable = false)
-    private int semester;
+    @Convert(converter = SemesterConverter.class)
+    private Semester semester;
 
     @Column(nullable = false)
     private int lectureHours;
@@ -36,15 +41,19 @@ public class Discipline extends BaseEntity{
     private List<Approval> approvals = new ArrayList<>();
 
     @ManyToOne()
+    @JoinColumn(name = "teacher_id", nullable = true)
     private Teacher teacher;
+
+    @ManyToMany(mappedBy = "availableDisciplines")
+    private Set<Teacher> availableTeachers;
 
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "discipline_groups")
     @Column(name = "group_name")
     private List<String> groups;
 
-    @Autowired
-    public Discipline(String name, int semester, int lectureHours, int practiceHours, int labHours) {
+
+    public Discipline(String name, Semester semester, int lectureHours, int practiceHours, int labHours) {
         this.name = name;
         this.semester = semester;
         this.lectureHours = lectureHours;

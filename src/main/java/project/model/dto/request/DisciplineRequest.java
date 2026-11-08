@@ -7,10 +7,10 @@ import lombok.Getter;
 @Getter
 public class DisciplineRequest {
     private final String name;
-    private final int semester;
+    private final String semester;
     private final Hours hours;
 
-    public DisciplineRequest(String name, int semester, int lectureHours, int practiceHours,
+    public DisciplineRequest(String name, String semester, int lectureHours, int practiceHours,
                              int labHours) {
         this.name = name;
         this.semester = semester;

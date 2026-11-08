@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import project.model.dto.request.EmployeeRequest;
 import project.model.entities.Approval;
-import project.model.entities.ApprovalEmployeeData;
+import project.model.entities.ApprovalData;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.employees.Teacher;
 import project.model.entities.enums.Kind;
@@ -27,7 +27,7 @@ public class EmployeeApprovalService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public void sendEmployeeCreateApproval(EmployeeRequest request){
+    public void formEmployeeCreationApproval(EmployeeRequest request){
 
         UserRole role = UserRole.fromString(request.getRole());
         Position position = role == UserRole.TEACHER ? Position.fromString(request.getPosition()) : null;
@@ -37,14 +37,14 @@ public class EmployeeApprovalService {
         Password password = new Password(request.getPassword());
 
         employeeService.validateUnique(email, phone);
-        approvalService.save(
+        approvalService.saveAndPublishEvent(
                 new Approval(
                         Kind.USER_CREATE,
                         Status.PENDING,
                         null,
                         null,
                         null,
-                        new ApprovalEmployeeData(
+                        ApprovalData.employeeData(
                                 request.getFullName(),
                                 position,
                                 email,
@@ -59,12 +59,12 @@ public class EmployeeApprovalService {
     }
 
     @Transactional
-    public void sendUpdateEmployeeApproval(EmployeeRequest request, Long id){
+    public void formEmployeeUpdationApproval(EmployeeRequest request, Long id){
 
-        BaseEmployee employeeFromDb = employeeService.getEmployeeById(id);
+        BaseEmployee employeeFromDb = employeeService.getEmployee(id);
 
-        ApprovalEmployeeData before = new ApprovalEmployeeData();
-        ApprovalEmployeeData after = new ApprovalEmployeeData();
+        ApprovalData before = new ApprovalData();
+        ApprovalData after = new ApprovalData();
 
         if (request.getFullName() != null){
             before.setFullName(employeeFromDb.getFullName());
@@ -113,19 +113,19 @@ public class EmployeeApprovalService {
                 after
         );
 
-        approvalService.save(approval);
+        approvalService.saveAndPublishEvent(approval);
     }
 
     @Transactional
-    public void sendDeleteEmployeeApproval(Long employeeId){
-        BaseEmployee employee = employeeService.getEmployeeById(employeeId);
+    public void formEmployeeDeletionApproval(Long employeeId){
+        BaseEmployee employee = employeeService.getEmployee(employeeId);
 
         Approval approval = new Approval(
                 Kind.USER_DELETE,
                 Status.PENDING,
                 null,
                 employee,
-                new ApprovalEmployeeData(
+                ApprovalData.employeeData(
                         employee.getFullName(),
                         null,
                         employee.getEmail(),
@@ -136,6 +136,6 @@ public class EmployeeApprovalService {
                 null
         );
 
-        approvalService.save(approval);
+        approvalService.saveAndPublishEvent(approval);
     }
 }

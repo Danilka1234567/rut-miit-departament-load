@@ -58,6 +58,10 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
     @OneToMany(mappedBy = "employee")
     private List<Approval> approvals = new ArrayList<>();
 
+    @Getter(AccessLevel.NONE)
+    @Column(name = "role", insertable = false, updatable = false)
+    private String role;
+
     public BaseEmployee(){
         super();
         status = Status.APPROVED;

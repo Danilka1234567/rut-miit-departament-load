@@ -6,26 +6,22 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import project.model.dto.request.EmployeeRequest;
 import project.model.dto.response.EmployeeResponse;
-import project.model.entities.ApprovalEmployeeData;
+import project.model.entities.ApprovalData;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.employees.Teacher;
 import project.model.entities.enums.Position;
-import project.model.entities.enums.Status;
 import project.model.entities.enums.UserRole;
-import project.model.exceptions.HasPendingRequestException;
 import project.model.exceptions.IllegalDuplicateException;
 import project.model.exceptions.UserNotFoundException;
-import project.model.repository.ApprovalRepository;
 import project.model.repository.EmployeeRepository;
 import project.model.vo.Email;
-import project.model.vo.Password;
 import project.model.vo.PasswordHash;
 import project.model.vo.PhoneNumber;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -34,7 +30,7 @@ public class EmployeeService {
     private final EmployeeRepository employeeRepository;
 
     @Transactional
-    protected void saveEmployee(ApprovalEmployeeData employeeData){
+    protected void saveEmployee(ApprovalData employeeData){
         String fullName = employeeData.getFullName();
         Email email = employeeData.getEmail();
         PhoneNumber phone = employeeData.getPhone();
@@ -54,9 +50,9 @@ public class EmployeeService {
     }
 
     @Transactional
-    protected void updateEmployee(Long id, ApprovalEmployeeData employeeData){
+    protected void updateEmployee(Long id, ApprovalData employeeData){
 
-        BaseEmployee employeeFromDb = getEmployeeById(id);
+        BaseEmployee employeeFromDb = getEmployee(id);
 
         String changedFullName = employeeData.getFullName();
         PasswordHash changedPasswordHash = employeeData.getPasswordHash();
@@ -129,7 +125,7 @@ public class EmployeeService {
         }
     }
 
-    public BaseEmployee getEmployeeById(@NonNull Long id){
+    public BaseEmployee getEmployee(@NonNull Long id){
         return employeeRepository.findById(id)
                 .orElseThrow(
                         () -> new UserNotFoundException(
@@ -140,6 +136,16 @@ public class EmployeeService {
                 );
     }
 
+    public BaseEmployee getEmployee(Email email){
+        return employeeRepository.findByEmail(email).orElseThrow(
+                () -> new UserNotFoundException(
+                        "Пользователь с такой почтой не найден!",
+                        "email",
+                        "Введите другую почту"
+                )
+        );
+    }
+
     public Page<EmployeeResponse> getEmployeesPage(int limit, int offset){
         int safeLimit = Math.max(limit, 1);
         int safeOffset = Math.max(offset, 0);
@@ -148,4 +154,7 @@ public class EmployeeService {
         return employeeRepository.findAll(pageable).map(Mapper::mapEmployeeToResponse);
     }
 
+    public List<BaseEmployee> getEmployees(UserRole role){
+        return employeeRepository.findAllByRole(role.name());
+    }
 }

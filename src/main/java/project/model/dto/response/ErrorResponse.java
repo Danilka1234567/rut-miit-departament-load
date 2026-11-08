@@ -15,5 +15,4 @@ public class ErrorResponse {
     private final String details;
     private final String traceId;
 
-
 }

@@ -37,11 +37,11 @@ public class Approval {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
-    private ApprovalEmployeeData before;
+    private ApprovalData before;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
-    private ApprovalEmployeeData after;
+    private ApprovalData after;
 
     @Column(nullable = false)
     @Setter(AccessLevel.NONE)
@@ -57,10 +57,9 @@ public class Approval {
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private BaseEmployee employee;
 
-
     public Approval(@NonNull Kind kind, @NonNull Status status,
-                    Discipline discipline, BaseEmployee employee, ApprovalEmployeeData before,
-                    ApprovalEmployeeData after) {
+                    Discipline discipline, BaseEmployee employee, ApprovalData before,
+                    ApprovalData after) {
         this.kind = kind;
         this.status = status;
         this.discipline = discipline;

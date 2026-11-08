@@ -6,6 +6,8 @@ import project.model.vo.Email;
 import project.model.vo.PasswordHash;
 import project.model.vo.PhoneNumber;
 
+import java.util.List;
+
 public enum UserRole implements ParseableEnum, GrantedAuthority {
 
     DEAN(Values.DEAN){
@@ -73,6 +75,13 @@ public enum UserRole implements ParseableEnum, GrantedAuthority {
         return "ROLE_" + name();
     }
 
+    public List<Kind> getAvailableApprovalKinds(){
+        return switch (UserRole.fromString(name())){
+            case DEAN -> List.of(Kind.USER_CREATE, Kind.USER_DELETE, Kind.USER_UPDATE);
+            case UMR -> List.of(Kind.DISCIPLINE_UPDATE, Kind.DISCIPLINE_CREATE, Kind.DISCIPLINE_DELETE);
+            default -> List.of();
+        };
+    }
 
     public static class Values{
         public final static String TEACHER = "TEACHER";
@@ -89,5 +98,12 @@ public enum UserRole implements ParseableEnum, GrantedAuthority {
                 "Такой роли не существует!",
                 "Введите новую роль"
         );
+    }
+
+    public static UserRole fromKind(Kind approvalKind){
+        return switch (approvalKind){
+            case USER_CREATE, USER_UPDATE, USER_DELETE -> DEAN;
+            case DISCIPLINE_UPDATE, DISCIPLINE_CREATE, DISCIPLINE_DELETE -> UMR;
+        };
     }
 }

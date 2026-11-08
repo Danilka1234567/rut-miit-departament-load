@@ -5,15 +5,15 @@ import project.model.dto.Hours;
 import java.util.List;
 
 public record WorkLoadResponse(
-    int semester,
+    String semester,
     int totalHours,
     int disciplinesCount,
     long groupsCount,
     List<Dto> items
 ) {
 
-    public static record Dto(
-            DisciplineResponse discipline,
+    public record Dto(
+            TeacherDisciplineResponse discipline,
             List<String> groups,
             Hours hours
     ){

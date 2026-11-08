@@ -1,9 +1,8 @@
 package project.model.dto.response;
 
-public record DisciplineResponse (
-        Long id,
-        String name,
-        Boolean selected,
-        Boolean pending
-){
-}
+public record DisciplineResponse(
+    Long disciplineId,
+    String name,
+    int hours,
+    boolean assigned
+) { }

@@ -28,4 +28,5 @@ public class HeadOfDepartment extends BaseEmployee {
         return UserRole.DEAN;
     }
 
+
 }

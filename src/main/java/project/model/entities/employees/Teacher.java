@@ -14,7 +14,9 @@ import project.model.vo.Email;
 import project.model.vo.PasswordHash;
 import project.model.vo.PhoneNumber;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -30,7 +32,15 @@ public class Teacher extends BaseEmployee {
     @JoinColumn(name = "discipline_id")
     private List<Discipline> disciplines;
 
-    @Autowired
+    @ManyToMany
+    @JoinTable(
+            name = "teachers_available_disciplines",
+            joinColumns = @JoinColumn(name = "teacher_id"),
+            inverseJoinColumns = @JoinColumn(name = "discipline_id")
+    )
+    private Set<Discipline> availableDisciplines = new HashSet<>();
+
+
     public Teacher(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
                    @NonNull PhoneNumber phoneNumber, Position position) {
         super(fullName, passwordHash, email, phoneNumber);

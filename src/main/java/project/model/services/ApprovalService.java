@@ -27,9 +27,10 @@ public class ApprovalService {
     private final ApprovalRepository approvalRepository;
     private final ApplicationEventPublisher publisher;
     private final EmployeeService employeeService;
+    private final DisciplineService disciplineService;
 
     @Transactional
-    protected void save(Approval approval){
+    protected void saveAndPublishEvent(Approval approval){
 
         if (approval.getKind() == Kind.USER_CREATE){
             if (approvalRepository.existsByKindAndStatusAndAfter(
@@ -57,6 +58,11 @@ public class ApprovalService {
         }
 
         Approval approvalWithId = approvalRepository.save(approval);
+
+        if (approval.getAfter() != null){
+            approval.getAfter().setPasswordHash(null);
+        }
+
         publishEvent(approvalWithId);
     }
 
@@ -177,6 +183,29 @@ public class ApprovalService {
                     approval.getEmployee().getId(), approval.getAfter()
             );
             case USER_DELETE -> employeeService.deleteEmployee(approval.getEmployee().getId());
+            case DISCIPLINE_CREATE -> disciplineService.save(
+                    Mapper.mapApprovalAfterToDiscipline(approval.getAfter())
+            );
+            case DISCIPLINE_UPDATE -> disciplineService.update(
+                    Mapper.mapApprovalAfterToDiscipline(approval.getAfter())
+                    ,approval.getDiscipline().getId());
+            case DISCIPLINE_DELETE -> disciplineService.delete(approval.getDiscipline().getId());
         }
     }
+
+    protected List<Approval> getMissedApprovals(){
+        return approvalRepository.findAllBySent(false);
+    }
+
+    @Transactional
+    protected void markAsSent(Long approvalId){
+        int affectedRows = approvalRepository.updateSentTrueById(approvalId);
+        if (affectedRows == 0)
+            throw new UserNotFoundException(
+                    "Такой заявки не существует",
+                    "id",
+                    "Введите другой айди"
+            );
+    }
+
 }

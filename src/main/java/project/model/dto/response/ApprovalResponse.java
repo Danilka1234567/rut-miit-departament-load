@@ -1,7 +1,7 @@
 package project.model.dto.response;
 
 import project.model.dto.ApprovalSubject;
-import project.model.entities.ApprovalEmployeeData;
+import project.model.entities.ApprovalData;
 
 import java.time.Instant;
 
@@ -11,6 +11,6 @@ public record ApprovalResponse(
     String status,
     Instant createdAt,
     ApprovalSubject subject,
-    ApprovalEmployeeData before,
-    ApprovalEmployeeData after
+    ApprovalData before,
+    ApprovalData after
 ) {}
