@@ -48,7 +48,7 @@ public class Approval {
     @CreationTimestamp
     private Instant createdAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "discipline_id", nullable = true)
     private Discipline discipline;
 

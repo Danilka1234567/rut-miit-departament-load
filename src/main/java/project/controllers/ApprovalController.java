@@ -6,6 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import project.model.dto.request.ApprovalsPageRequest;
@@ -32,12 +34,14 @@ public class ApprovalController {
     private final ApprovalService approvalService;
 
     @GetMapping
-    public ResponseEntity<ApprovalsPageResponse> getApprovalsPage(@ParameterObject ApprovalsPageRequest request){
+    public ResponseEntity<ApprovalsPageResponse> getApprovalsPage(@AuthenticationPrincipal UserDetails userDetails, @ParameterObject ApprovalsPageRequest request){
         Page<ApprovalResponse> approvalResponsePage = approvalService.getApprovalsPage(
                 Status.PENDING,
-                Kind.fromString(request.kind()),
+                request.kind() != null ? Kind.fromString(request.kind()) : null,
                 request.limit(),
-                request.offset());
+                request.offset(),
+                userDetails.getAuthorities()
+        );
 
         List<ApprovalResponse> items = new ArrayList<>();
         approvalResponsePage.forEach(items::add);
@@ -65,6 +69,7 @@ public class ApprovalController {
 
     @PostMapping("/{id}/approve")
     public ResponseEntity<ApprovalResponse> approve(@PathVariable Long id){
+        System.out.println("Вызывали approve!");
         ApprovalResponse responseBody = approvalService.acceptApproval(id);
         return ResponseEntity.ok(responseBody);
     }

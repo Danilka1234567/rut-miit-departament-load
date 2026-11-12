@@ -1,6 +1,7 @@
 package project.controllers;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,6 +17,7 @@ import project.model.services.Mapper;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("api/v1/disciplines")
@@ -31,12 +33,14 @@ public class DisciplineController {
     @PostMapping("change-requests")
     @PreAuthorize(HAS_DEAN_ROLE)
     public ResponseEntity<Void> sendDisciplineUpdateApproval(@RequestBody DisciplineChangeRequest request){
+        System.out.println("Вызвали change-requests!");
         disciplineApprovalService.formDisciplineApproval(request);
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 
     @GetMapping()
     public ResponseEntity<List<DisciplineResponse>> getAllDisciplines(){
+        log.info("Дёрнули ручку api/v1/disciplines");
         List<DisciplineResponse> responseBody = disciplineService.getAllDisciplines().stream()
                 .map(discipline -> new DisciplineResponse(
                         discipline.getId(),

@@ -1,6 +1,7 @@
 package project.model.services;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import project.model.dto.request.DisciplineRequest;
 import project.model.dto.response.DisciplineResponse;
@@ -8,13 +9,16 @@ import project.model.dto.response.TeacherDisciplineResponse;
 import project.model.dto.response.TeacherDisciplineResponsePair;
 import project.model.dto.response.TeacherResponse;
 import project.model.entities.Discipline;
+import project.model.entities.employees.Teacher;
 import project.model.exceptions.IllegalDuplicateException;
 import project.model.exceptions.UserNotFoundException;
 import project.model.exceptions.ValidationError;
 import project.model.repository.DisciplineRepository;
+import project.model.vo.Email;
 import project.model.vo.Semester;
 
 import java.util.List;
+import java.util.Objects;
 
 @RequiredArgsConstructor
 @Service
@@ -33,7 +37,7 @@ public class DisciplineService {
     }
 
     public void update(Discipline discipline, Long id){
-        if (! disciplineRepository.existsById(discipline.getId())){
+        if (! disciplineRepository.existsById(id)){
             throw new UserNotFoundException(
                     "Такая дисциплина не найдена!",
                     "id",

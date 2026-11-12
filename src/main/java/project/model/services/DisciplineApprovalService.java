@@ -22,10 +22,10 @@ public class DisciplineApprovalService {
 
 
     public void formDisciplineApproval(DisciplineChangeRequest request){
-        switch (request.action().toUpperCase().trim()){
-            case "ADD": formDisciplineCreationApproval(request.data());
-            case "UPDATE": formDisciplineUpdationApproval(request.disciplineId(), request.data());
-            case "DELETE": formDisciplineDeletionApproval(request.disciplineId());
+        switch (Kind.fromString(request.action().toUpperCase().trim())){
+            case DISCIPLINE_CREATE -> formDisciplineCreationApproval(request.data());
+            case DISCIPLINE_UPDATE -> formDisciplineUpdationApproval(request.disciplineId(), request.data());
+            case DISCIPLINE_DELETE -> formDisciplineDeletionApproval(request.disciplineId());
         }
     }
 
@@ -53,7 +53,7 @@ public class DisciplineApprovalService {
     private void validateId(Long id){
         if (id == null)
             throw new ValidationError(
-                    "Нельзя удалить несуществующую дисциплину!",
+                    "Нельзя изменить/удалить несуществующую дисциплину!",
                     "disciplineId",
                     "Введите другой индетификационный номер"
             );

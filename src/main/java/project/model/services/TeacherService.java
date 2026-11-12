@@ -1,5 +1,6 @@
 package project.model.services;
 
+import io.jsonwebtoken.lang.Collections;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import project.model.vo.Semester;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -27,18 +29,21 @@ public class TeacherService {
     private final EmployeeService employeeService;
     private final DisciplineService disciplineService;
     private final TeacherRepository teacherRepository;
-    private final DisciplineApprovalService disciplineApprovalService;
 
     private static final int WORKLOAD_LIMIT_HOURS = 900;
 
-    private Teacher getTeacher(Email email) {
+    protected Teacher getTeacher(Email email) {
         BaseEmployee employee = employeeService.getEmployee(email);
         return Mapper.castEmployeeToTeacher(employee);
     }
 
-    private Teacher getTeacher(Long id){
+    protected Teacher getTeacher(Long id){
         BaseEmployee employee = employeeService.getEmployee(id);
         return Mapper.castEmployeeToTeacher(employee);
+    }
+
+    private List<Teacher> getAllTeachers(){
+        return teacherRepository.findAll();
     }
 
     @Transactional(readOnly = true)
@@ -97,52 +102,33 @@ public class TeacherService {
                         totalHours,
                         WORKLOAD_LIMIT_HOURS
                 ),
-                teacher.getDisciplines().stream().map(
+                teacher.getAvailableDisciplines().stream().map(
                         (discipline -> new DisciplineResponse(
                                 discipline.getId(),
                                 discipline.getName(),
                                 discipline.getTotalHours(),
-                                true
-                        ))
+                                discipline.getTeacher() != null &&
+                                        ! (Objects.equals(discipline.getTeacher(), teacher))
+                                )
+                            )
                 ).toList()
         );
     }
 
     public List<TeacherWorkloadResponse> getAllWorkloads(){
-        List<Teacher> teachers = employeeService.getEmployees(UserRole.TEACHER).stream().map(
-                (employee -> (Teacher) employee)
-        ).toList();
+        List<Teacher> teachers = getAllTeachers();
 
         List<TeacherWorkloadResponse> workloadResponses = new ArrayList<>();
         for (Teacher teacher : teachers){
             workloadResponses.add(countWorkload(teacher));
         }
+
         return workloadResponses;
     }
 
     public TeacherWorkloadResponse getWorkload(long teacherId){
          Teacher teacher = getTeacher(teacherId);
          return countWorkload(teacher);
-    }
-
-    public List<TeacherDisciplineResponse> getOwnDisciplines(UserDetails userDetails) {
-
-        Teacher teacher = getTeacher(new Email(userDetails.getUsername()));
-
-        List<Discipline> disciplines = disciplineService.getAllDisciplines();
-
-        List<TeacherDisciplineResponse> teacherDisciplineResponse = new ArrayList<>();
-        disciplines.forEach(discipline ->
-                teacherDisciplineResponse.add(new TeacherDisciplineResponse(
-                        discipline.getId(),
-                        discipline.getName(),
-                        discipline.getTeacher() != null && teacher.getId().equals(
-                                discipline.getTeacher().getId()),
-                        false
-                ))
-        );
-
-        return teacherDisciplineResponse;
     }
 
 
@@ -198,18 +184,20 @@ public class TeacherService {
         Set<Discipline> availableDisciplines = teacher.getAvailableDisciplines();
         for (Discipline discipline : disciplines){
 
-            if (discipline.getTeacher() != null)
+            if (discipline.getTeacher() != null && !Objects.equals(discipline.getTeacher(), teacher))
                 throw new WorkloadConflictException(
-                        "Дисциплина с id %d уже закреплена за другим преподавателем!".formatted(discipline.getId()),
+                        "Дисциплина с названием %s уже закреплена за другим преподавателем! ФИО: %s".formatted(
+                                discipline.getName(), discipline.getTeacher().getFullName()
+                        ),
                         "Discipline",
                         "Введите другую дисциплину"
                 );
 
             if (! availableDisciplines.contains(discipline))
                 throw new WorkloadConflictException(
-                        "Дисциплину с id %d не может вести преподаватель с id %d".formatted(
-                                discipline.getId(),
-                                teacherId),
+                        "Дисциплину  '%s' не может вести преподаватель с ФИО: %s".formatted(
+                                discipline.getName(),
+                                teacher.getFullName()),
                         "Discipline",
                         "Выберите другую дисциплину"
                 );
@@ -263,4 +251,15 @@ public class TeacherService {
     }
 
 
+    public List<TeacherDisciplineResponse> getAllDisciplines(UserDetails userDetails){
+        Teacher teacher = getTeacher(new Email(userDetails.getUsername()));
+        return disciplineService.getAllDisciplines().stream().map(
+                discipline -> new TeacherDisciplineResponse(
+                        discipline.getId(),
+                        discipline.getName(),
+                        teacher.getAvailableDisciplines().contains(discipline),
+                        discipline.getTeacher() == null
+                )
+        ).toList();
+    }
 }

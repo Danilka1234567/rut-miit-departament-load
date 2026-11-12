@@ -1,10 +1,12 @@
 package project.model.services;
 
 import lombok.RequiredArgsConstructor;
+import org.apache.catalina.User;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import project.model.dto.ApprovalSubject;
@@ -13,11 +15,13 @@ import project.model.dto.response.ApprovalsCounterResponse;
 import project.model.entities.Approval;
 import project.model.entities.enums.Kind;
 import project.model.entities.enums.Status;
+import project.model.entities.enums.UserRole;
 import project.model.exceptions.HasPendingRequestException;
 import project.model.exceptions.UserNotFoundException;
 import project.model.exceptions.ValidationError;
 import project.model.repository.ApprovalRepository;
 
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -45,7 +49,7 @@ public class ApprovalService {
                 );
             }
 
-        }else{
+        }else if (approval.getKind() == Kind.USER_UPDATE || approval.getKind() == Kind.USER_DELETE){
             if (approvalRepository.existsByEmployeeIdAndStatus(
                     approval.getEmployee().getId(), approval.getStatus()
             )){
@@ -59,9 +63,9 @@ public class ApprovalService {
 
         Approval approvalWithId = approvalRepository.save(approval);
 
-        if (approval.getAfter() != null){
-            approval.getAfter().setPasswordHash(null);
-        }
+//        if (approval.getAfter() != null){
+//            approval.getAfter().setPasswordHash(null);
+//        }
 
         publishEvent(approvalWithId);
     }
@@ -90,16 +94,35 @@ public class ApprovalService {
         return true;
     }
 
+    private boolean hasRole(Collection<? extends GrantedAuthority> authorities, UserRole role) {
+        return authorities.stream()
+                .anyMatch(a -> a.getAuthority().equals(role.getAuthority()));
+    }
 
-    public Page<ApprovalResponse> getApprovalsPage(Status status, Kind kind, int limit, int offset){
+    private List<Kind> getKindsByRole(Collection<? extends GrantedAuthority> authorities) {
+        if (hasRole(authorities, UserRole.DEAN)) {
+            return UserRole.DEAN.getAvailableApprovalKinds();
+        } else if (hasRole(authorities, UserRole.UMR)) {
+            return UserRole.UMR.getAvailableApprovalKinds();
+        }
+        return List.of();
+    }
+
+    public Page<ApprovalResponse> getApprovalsPage(Status status, Kind kind, int limit, int offset, Collection<? extends GrantedAuthority> authorities){
 
         int safeLimit = Math.max(limit, 1);
         int safeOffset = Math.max(offset, 0);
 
         int pageSize = safeOffset / safeLimit;
         Pageable pageable = PageRequest.of(pageSize, safeLimit);
-        return approvalRepository.findAllByStatusAndKind(pageable, status, kind)
-                .map(Mapper::mapApprovalToResponse);
+
+        List<Kind> kinds = getKindsByRole(authorities);
+
+        Page<Approval> approvalPage =
+                kind != null && status != null ? approvalRepository.findAllByStatusAndKind(pageable, status, kind) :
+                        approvalRepository.findAllByKindIn(pageable, kinds);
+
+        return approvalPage.map(Mapper::mapApprovalToResponse);
     }
 
     public ApprovalsCounterResponse getApprovalsCount(){
@@ -177,6 +200,13 @@ public class ApprovalService {
                     "Аргументом данного метода  может являться только подтверждённая заявка"
             );
         }
+
+        if (approval.getDiscipline() == null)
+            System.out.println("Дисциплина в onApprovalDoAction == null");
+
+        if (approval.getDiscipline().getId() == null)
+            System.out.println("Дисциплина то есть, но вот id == null");
+
         switch (approval.getKind()){
             case USER_CREATE -> employeeService.saveEmployee(approval.getAfter());
             case USER_UPDATE -> employeeService.updateEmployee(
@@ -187,8 +217,8 @@ public class ApprovalService {
                     Mapper.mapApprovalAfterToDiscipline(approval.getAfter())
             );
             case DISCIPLINE_UPDATE -> disciplineService.update(
-                    Mapper.mapApprovalAfterToDiscipline(approval.getAfter())
-                    ,approval.getDiscipline().getId());
+                    Mapper.mapApprovalAfterToDiscipline( approval.getAfter())
+                    , approval.getDiscipline().getId());
             case DISCIPLINE_DELETE -> disciplineService.delete(approval.getDiscipline().getId());
         }
     }

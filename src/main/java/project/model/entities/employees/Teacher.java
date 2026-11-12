@@ -2,10 +2,7 @@ package project.model.entities.employees;
 
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.NonNull;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import project.model.entities.Discipline;
 import project.model.entities.enums.Position;
@@ -23,13 +20,14 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @DiscriminatorValue(UserRole.Values.TEACHER)
+@EqualsAndHashCode(callSuper = true)
 public class Teacher extends BaseEmployee {
 
     @Enumerated(EnumType.STRING)
     private Position position;
 
-    @OneToMany
-    @JoinColumn(name = "discipline_id")
+    @OneToMany(mappedBy = "teacher")
+//    @JoinColumn(name = "discipline_id")
     private List<Discipline> disciplines;
 
     @ManyToMany
@@ -41,7 +39,7 @@ public class Teacher extends BaseEmployee {
     private Set<Discipline> availableDisciplines = new HashSet<>();
 
 
-    public Teacher(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
+    public Teacher(@NonNull String fullName, PasswordHash passwordHash, @NonNull Email email,
                    @NonNull PhoneNumber phoneNumber, Position position) {
         super(fullName, passwordHash, email, phoneNumber);
         this.position = position;

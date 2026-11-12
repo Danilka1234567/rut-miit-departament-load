@@ -10,5 +10,4 @@ import java.util.List;
 public interface TeacherRepository extends JpaRepository<Teacher, Long> {
 
     List<Teacher> findAllByAvailableDisciplines_id(Long disciplineId);
-
 }

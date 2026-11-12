@@ -61,10 +61,10 @@ public class EmployeeService {
         Position changedPosition = employeeData.getPosition();
         UserRole changedRole = employeeData.getRole();
 
-        if (changedEmail != null)
+        if (changedEmail != null && ! changedEmail.equals(employeeFromDb.getEmail()))
             validateUnique(changedEmail);
 
-        if (changedPhone != null)
+        if ( changedPhone != null && ! changedPhone.equals(employeeFromDb.getPhoneNumber()))
             validateUnique(changedPhone);
 
 

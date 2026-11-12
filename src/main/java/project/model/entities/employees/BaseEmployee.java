@@ -67,7 +67,7 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
         status = Status.APPROVED;
     }
 
-    public BaseEmployee(@NonNull String fullName, @NonNull PasswordHash passwordHash, @NonNull Email email,
+    public BaseEmployee(@NonNull String fullName,PasswordHash passwordHash, @NonNull Email email,
                         @NonNull PhoneNumber phoneNumber){
         this();
         this.fullName = fullName;
