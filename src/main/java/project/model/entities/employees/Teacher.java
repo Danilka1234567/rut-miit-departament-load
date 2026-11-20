@@ -3,7 +3,6 @@ package project.model.entities.employees;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import project.model.entities.Discipline;
 import project.model.entities.enums.Position;
 import project.model.entities.enums.UserRole;
@@ -27,7 +26,6 @@ public class Teacher extends BaseEmployee {
     private Position position;
 
     @OneToMany(mappedBy = "teacher")
-//    @JoinColumn(name = "discipline_id")
     private List<Discipline> disciplines;
 
     @ManyToMany

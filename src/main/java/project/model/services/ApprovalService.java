@@ -1,18 +1,19 @@
 package project.model.services;
 
 import lombok.RequiredArgsConstructor;
-import org.apache.catalina.User;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import project.model.dto.ApprovalSubject;
 import project.model.dto.response.ApprovalResponse;
 import project.model.dto.response.ApprovalsCounterResponse;
+import project.model.dto.response.ApprovalsPageResponse;
 import project.model.entities.Approval;
+import project.model.entities.employees.BaseEmployee;
 import project.model.entities.enums.Kind;
 import project.model.entities.enums.Status;
 import project.model.entities.enums.UserRole;
@@ -20,6 +21,7 @@ import project.model.exceptions.HasPendingRequestException;
 import project.model.exceptions.UserNotFoundException;
 import project.model.exceptions.ValidationError;
 import project.model.repository.ApprovalRepository;
+import project.model.vo.Email;
 
 import java.util.Collection;
 import java.util.List;
@@ -72,25 +74,11 @@ public class ApprovalService {
 
 
     @Transactional
-    private boolean publishEvent(Approval approvalWithId){
-
+    protected boolean publishEvent(Approval approvalWithId){
         if (approvalWithId.getId() == null)
             return false;
 
-        publisher.publishEvent(new ApprovalResponse(
-                approvalWithId.getId(),
-                approvalWithId.getKind().name(),
-                approvalWithId.getStatus().name(),
-                approvalWithId.getCreatedAt(),
-                approvalWithId.getEmployee() != null ? new ApprovalSubject(
-                        approvalWithId.getEmployee().getId(),
-                        approvalWithId.getEmployee().getFullName()
-                ) : null,
-                approvalWithId.getBefore(),
-                approvalWithId.getAfter()
-            )
-        );
-
+        publisher.publishEvent(Mapper.mapApprovalToResponse(approvalWithId));
         return true;
     }
 
@@ -108,28 +96,44 @@ public class ApprovalService {
         return List.of();
     }
 
-    public Page<ApprovalResponse> getApprovalsPage(Status status, Kind kind, int limit, int offset, Collection<? extends GrantedAuthority> authorities){
-
+    public ApprovalsPageResponse getApprovalsPage(Status status, Kind kind, int limit, int offset,
+                                                  Collection<? extends GrantedAuthority> authorities){
         int safeLimit = Math.max(limit, 1);
         int safeOffset = Math.max(offset, 0);
-
+        approveAll();
         int pageSize = safeOffset / safeLimit;
         Pageable pageable = PageRequest.of(pageSize, safeLimit);
 
-        List<Kind> kinds = getKindsByRole(authorities);
+        Page<Approval> approvalPage;
 
-        Page<Approval> approvalPage =
-                kind != null && status != null ? approvalRepository.findAllByStatusAndKind(pageable, status, kind) :
-                        approvalRepository.findAllByKindIn(pageable, kinds);
+        if (kind != null && status != null)
+            approvalPage = approvalRepository.findAllByStatusAndKind(pageable, status, kind);
+        else if (kind != null)
+            approvalPage = approvalRepository.findAllByKind(pageable, kind);
+        else if (status != null)
+            approvalPage = approvalRepository.findAllByStatus(pageable, status);
+        else
+            approvalPage = approvalRepository.findAllByKindIn(pageable, getKindsByRole(authorities));
 
-        return approvalPage.map(Mapper::mapApprovalToResponse);
+
+        List<ApprovalResponse> items = approvalPage.map(Mapper::mapApprovalToResponse).stream().toList();
+        return new ApprovalsPageResponse(
+            items.size(),
+            items
+        );
     }
 
-    public ApprovalsCounterResponse getApprovalsCount(){
+    public ApprovalsCounterResponse getApprovalsCount(UserDetails userDetails){
 
-        long userCreateCount = approvalRepository.countByKind(Kind.USER_CREATE);
-        long userDeleteCount = approvalRepository.countByKind(Kind.USER_DELETE);
-        long userUpdateCount = approvalRepository.countByKind(Kind.USER_UPDATE);
+        BaseEmployee employee =  employeeService.getEmployee(new Email(userDetails.getUsername()));
+
+        long userCreateCount = approvalRepository.countByKind(
+                employee.getRole() == UserRole.DEAN ? Kind.USER_CREATE : Kind.DISCIPLINE_CREATE
+                );
+        long userDeleteCount = approvalRepository.countByKind(employee.getRole() == UserRole.DEAN ?
+                Kind.USER_DELETE : Kind.DISCIPLINE_DELETE);
+        long userUpdateCount = approvalRepository.countByKind(employee.getRole() == UserRole.DEAN ?
+                Kind.USER_UPDATE : Kind.DISCIPLINE_UPDATE);
 
         return new ApprovalsCounterResponse(
                 userCreateCount + userDeleteCount + userUpdateCount,
@@ -149,7 +153,6 @@ public class ApprovalService {
                         "Введите другой айди"
                 )
         );
-
     }
 
     @Transactional
@@ -201,12 +204,6 @@ public class ApprovalService {
             );
         }
 
-        if (approval.getDiscipline() == null)
-            System.out.println("Дисциплина в onApprovalDoAction == null");
-
-        if (approval.getDiscipline().getId() == null)
-            System.out.println("Дисциплина то есть, но вот id == null");
-
         switch (approval.getKind()){
             case USER_CREATE -> employeeService.saveEmployee(approval.getAfter());
             case USER_UPDATE -> employeeService.updateEmployee(
@@ -220,6 +217,7 @@ public class ApprovalService {
                     Mapper.mapApprovalAfterToDiscipline( approval.getAfter())
                     , approval.getDiscipline().getId());
             case DISCIPLINE_DELETE -> disciplineService.delete(approval.getDiscipline().getId());
+            case AVAILABLE_DISCIPLINE_CHANGE -> disciplineService.saveAvailableDisciplines(approval);
         }
     }
 
@@ -237,5 +235,4 @@ public class ApprovalService {
                     "Введите другой айди"
             );
     }
-
 }

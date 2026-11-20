@@ -43,8 +43,8 @@ public class AuthService {
             );
         }catch (AuthenticationException e){
             throw new InvalidLoginDataException(
-                    "Неверный пароль или почта!",
-                    "email or password",
+                    "Неверный пароль!",
+                    "password",
                     "Укажите новые данные для входа"
             );
         }

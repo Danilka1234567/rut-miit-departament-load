@@ -26,6 +26,7 @@ public interface ApprovalRepository extends CrudRepository<Approval, Long> {
     Page<Approval> findAllByStatusAndKind(Pageable pageable, Status status, Kind kind);
     Page<Approval> findAllByStatus(Pageable pageable, Status status);
     Page<Approval> findAllByKindIn(Pageable pageable, List<Kind> kinds);
+    Page<Approval> findAllByKind(Pageable pageable, Kind kind);
 
     @Modifying(clearAutomatically = true)
     @Transactional(propagation = Propagation.REQUIRES_NEW)

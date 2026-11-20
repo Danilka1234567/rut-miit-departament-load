@@ -409,64 +409,64 @@ ON CONFLICT (email) DO NOTHING;
 
 
 -- 1. Дискретная математика и математическая логика
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Дискретная математика и математическая логика', '2026-1', 34, 34, 0, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Дискретная математика и математическая логика', '2026-1', 34, 34, 0, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Дискретная математика и математическая логика' AND semester = '2026-1'
 );
 
 -- 2. Проектная деятельность
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Проектная деятельность', '2026-1', 0, 34, 0, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Проектная деятельность', '2026-1', 0, 34, 0, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Проектная деятельность' AND semester = '2026-1'
 );
 
 -- 3. Правовая культура
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Правовая культура', '2026-1', 16, 18, 0, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Правовая культура', '2026-1', 16, 18, 0, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Правовая культура' AND semester = '2026-1'
 );
 
 -- 4. Математика
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Математика', '2026-1', 32, 34, 0, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Математика', '2026-1', 32, 34, 0, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Математика' AND semester = '2026-1'
 );
 
 -- 5. Физика
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Физика', '2026-1', 32, 16, 34, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Физика', '2026-1', 32, 16, 34, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Физика' AND semester = '2026-1'
 );
 
 -- 6. Основы информационной безопасности
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Основы информационной безопасности', '2026-1', 32, 0, 34, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Основы информационной безопасности', '2026-1', 32, 0, 34, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Основы информационной безопасности' AND semester = '2026-1'
 );
 
 -- 7. Технологии программирования
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Технологии программирования', '2026-1', 32, 0, 34, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Технологии программирования', '2026-1', 32, 0, 34, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Технологии программирования' AND semester = '2026-1'
 );
 
 -- 8. Единая транспортная система
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Единая транспортная система', '2026-1', 16, 0, 0, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Единая транспортная система', '2026-1', 16, 0, 0, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Единая транспортная система' AND semester = '2026-1'
 );
 
 -- 9. Иностранный язык
-INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id, discipline_id)
-SELECT 'Иностранный язык', '2026-1', 0, 34, 0, NULL, NULL
+INSERT INTO disciplines (name, semester, lecture_hours, practice_hours, lab_hours, teacher_id)
+SELECT 'Иностранный язык', '2026-1', 0, 34, 0, NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM disciplines WHERE name = 'Иностранный язык' AND semester = '2026-1'
 );

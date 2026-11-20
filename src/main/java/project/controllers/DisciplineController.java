@@ -8,14 +8,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import project.model.dto.request.DisciplineChangeRequest;
 import project.model.dto.request.DisciplineRequest;
-import project.model.dto.response.DisciplineResponse;
-import project.model.entities.Discipline;
+import project.model.dto.response.DisciplinePageResponse;
 import project.model.entities.enums.UserRole;
 import project.model.services.DisciplineApprovalService;
 import project.model.services.DisciplineService;
-import project.model.services.Mapper;
-
-import java.util.List;
 
 @Slf4j
 @RestController
@@ -39,28 +35,26 @@ public class DisciplineController {
     }
 
     @GetMapping()
-    public ResponseEntity<List<DisciplineResponse>> getAllDisciplines(){
+    public ResponseEntity<DisciplinePageResponse> getAllDisciplines(
+            @RequestParam(defaultValue = "10") int limit,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(required = false) String query
+    ){
         log.info("Дёрнули ручку api/v1/disciplines");
-        List<DisciplineResponse> responseBody = disciplineService.getAllDisciplines().stream()
-                .map(discipline -> new DisciplineResponse(
-                        discipline.getId(),
-                        discipline.getName(),
-                        discipline.getTotalHours(),
-                        discipline.getTeacher() != null
-                )).toList();
+        DisciplinePageResponse responseBody =
+                disciplineService.getAllDisciplines(query, limit, offset);
         return ResponseEntity.ok(responseBody);
     }
 
     @PostMapping()
     public ResponseEntity<Void> addDiscipline(@RequestBody DisciplineRequest request){
-        disciplineService.save(Mapper.mapRequestToDiscipline(request));
+        disciplineService.save(request);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Void> changeDiscipline(@RequestBody DisciplineRequest request, @PathVariable Long id){
-        Discipline discipline = Mapper.mapRequestToDiscipline(request);
-        disciplineService.update(discipline, id);
+        disciplineService.update(request, id);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 

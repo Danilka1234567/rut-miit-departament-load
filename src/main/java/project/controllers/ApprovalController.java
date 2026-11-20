@@ -1,6 +1,7 @@
 package project.controllers;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
@@ -24,6 +25,7 @@ import project.model.services.EventPushService;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/approvals")
@@ -34,21 +36,19 @@ public class ApprovalController {
     private final ApprovalService approvalService;
 
     @GetMapping
-    public ResponseEntity<ApprovalsPageResponse> getApprovalsPage(@AuthenticationPrincipal UserDetails userDetails, @ParameterObject ApprovalsPageRequest request){
-        Page<ApprovalResponse> approvalResponsePage = approvalService.getApprovalsPage(
-                Status.PENDING,
-                request.kind() != null ? Kind.fromString(request.kind()) : null,
-                request.limit(),
-                request.offset(),
+    public ResponseEntity<ApprovalsPageResponse> getApprovalsPage(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestParam(defaultValue = "10") int limit,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String kind
+    ){
+        ApprovalsPageResponse responseBody = approvalService.getApprovalsPage(
+                status != null ? Status.fromString(status) : null,
+                kind != null ? Kind.fromString(kind) : null,
+                limit,
+                offset,
                 userDetails.getAuthorities()
-        );
-
-        List<ApprovalResponse> items = new ArrayList<>();
-        approvalResponsePage.forEach(items::add);
-
-        ApprovalsPageResponse responseBody = new ApprovalsPageResponse(
-                items,
-                items.size()
         );
         return ResponseEntity.ok(responseBody);
     }
@@ -62,8 +62,9 @@ public class ApprovalController {
     }
 
     @GetMapping("/count")
-    public ResponseEntity<ApprovalsCounterResponse> getApprovalsCount(){
-        ApprovalsCounterResponse responseBody = approvalService.getApprovalsCount();
+    public ResponseEntity<ApprovalsCounterResponse> getApprovalsCount(@AuthenticationPrincipal UserDetails userDetails){
+        log.info("called api/v1/approvals/count");
+        ApprovalsCounterResponse responseBody = approvalService.getApprovalsCount(userDetails);
         return ResponseEntity.ok(responseBody);
     }
 

@@ -7,7 +7,9 @@ public enum Kind implements ParseableEnum{
     USER_DELETE,
     DISCIPLINE_UPDATE,
     DISCIPLINE_CREATE,
-    DISCIPLINE_DELETE;
+    DISCIPLINE_DELETE,
+
+    AVAILABLE_DISCIPLINE_CHANGE;
 
     public static Kind fromString(String value){
         return ParseableEnum.fromString(

@@ -9,10 +9,7 @@ import project.model.entities.employees.Teacher;
 import project.model.vo.Semester;
 import project.model.vo.converters.SemesterConverter;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @NoArgsConstructor
@@ -37,7 +34,7 @@ public class Discipline extends BaseEntity{
     @Column(nullable = false)
     private int labHours;
 
-    @OneToMany(mappedBy = "discipline", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "discipline", cascade = CascadeType.REMOVE, orphanRemoval = false)
     private List<Approval> approvals = new ArrayList<>();
 
     @ManyToOne()
@@ -45,12 +42,15 @@ public class Discipline extends BaseEntity{
     private Teacher teacher;
 
     @ManyToMany(mappedBy = "availableDisciplines")
-    private Set<Teacher> availableTeachers;
+    private Set<Teacher> availableTeachers = new HashSet<>();
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "discipline_groups")
-    @Column(name = "group_name")
-    private List<String> groups;
+    @ManyToMany()
+    @JoinTable(
+            name = "discipline_group",
+            joinColumns = @JoinColumn(name = "discipline_id"),
+            inverseJoinColumns = @JoinColumn(name = "group_id")
+    )
+    private Set<Group> groups = new HashSet<>();
 
 
     public Discipline(String name, Semester semester, int lectureHours, int practiceHours, int labHours) {
@@ -63,6 +63,16 @@ public class Discipline extends BaseEntity{
 
     public int getTotalHours(){
         return lectureHours + practiceHours + labHours;
+    }
+
+    public void addGroup(Group group){
+        groups.add(group);
+        group.getDisciplines().add(this);
+    }
+
+    public void removeGroup(Group group){
+        groups.remove(group);
+        group.getDisciplines().remove(this);
     }
 
     @Override

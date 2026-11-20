@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import project.model.dto.response.EmployeeResponse;
+import project.model.dto.response.EmployeesPageResponse;
 import project.model.entities.ApprovalData;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.employees.Teacher;
@@ -16,6 +17,7 @@ import project.model.entities.enums.Position;
 import project.model.entities.enums.UserRole;
 import project.model.exceptions.IllegalDuplicateException;
 import project.model.exceptions.UserNotFoundException;
+import project.model.exceptions.ValidationError;
 import project.model.repository.EmployeeRepository;
 import project.model.vo.Email;
 import project.model.vo.PasswordHash;
@@ -125,7 +127,17 @@ public class EmployeeService {
         }
     }
 
-    public BaseEmployee getEmployee(@NonNull Long id){
+    public EmployeeResponse getEmployeeResponse(Long id){
+        return Mapper.mapEmployeeToResponse(getEmployee(id));
+    }
+
+    protected BaseEmployee getEmployee(Long id){
+        if (id == null)
+            throw new ValidationError(
+                    "Айди сотрудника не может быть null!",
+                    "id",
+                    "Введите правильный айди"
+            );
         return employeeRepository.findById(id)
                 .orElseThrow(
                         () -> new UserNotFoundException(
@@ -136,7 +148,7 @@ public class EmployeeService {
                 );
     }
 
-    public BaseEmployee getEmployee(Email email){
+    protected BaseEmployee getEmployee(Email email){
         return employeeRepository.findByEmail(email).orElseThrow(
                 () -> new UserNotFoundException(
                         "Пользователь с такой почтой не найден!",
@@ -146,15 +158,19 @@ public class EmployeeService {
         );
     }
 
-    public Page<EmployeeResponse> getEmployeesPage(int limit, int offset){
+    public EmployeesPageResponse getEmployeesPage(String query, int limit, int offset){
         int safeLimit = Math.max(limit, 1);
         int safeOffset = Math.max(offset, 0);
         int page = safeOffset / safeLimit;
         Pageable pageable = PageRequest.of(page, safeLimit);
-        return employeeRepository.findAll(pageable).map(Mapper::mapEmployeeToResponse);
-    }
-
-    public List<BaseEmployee> getEmployees(UserRole role){
-        return employeeRepository.findAllByRole(role.name());
+        List<EmployeeResponse> items = (query == null ?
+                employeeRepository.findAll(pageable) :
+                employeeRepository.findAllByFullNameContaining(query, pageable)).map(
+                        Mapper::mapEmployeeToResponse
+        ).stream().toList();
+        return new EmployeesPageResponse(
+                items.size(),
+                items
+        );
     }
 }

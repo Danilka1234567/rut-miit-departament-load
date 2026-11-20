@@ -8,6 +8,8 @@ import project.model.vo.PasswordHash;
 import project.model.vo.PhoneNumber;
 import project.model.vo.Semester;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,6 +29,8 @@ public class ApprovalData {
     private int lab;
     private boolean assigned;
     private Semester semester;
+
+    private List<AvailableDisciplineData> availableDisciplineDataList;
 
     public static ApprovalData employeeData(String fullName, Position position,
                                             Email email, PhoneNumber phone, UserRole role,
@@ -53,4 +57,9 @@ public class ApprovalData {
         return disciplineData;
     }
 
+    public static ApprovalData availableDisciplineChangeData(List<AvailableDisciplineData> availableDisciplineDataList){
+        ApprovalData data = new ApprovalData();
+        data.setAvailableDisciplineDataList(availableDisciplineDataList);
+        return data;
+    }
 }
