@@ -158,18 +158,32 @@ public class EmployeeService {
         );
     }
 
-    public EmployeesPageResponse getEmployeesPage(String query, int limit, int offset){
+    public EmployeesPageResponse getEmployeesPage(String query, int limit, int offset, UserRole role){
         int safeLimit = Math.max(limit, 1);
         int safeOffset = Math.max(offset, 0);
         int page = safeOffset / safeLimit;
         Pageable pageable = PageRequest.of(page, safeLimit);
-        List<EmployeeResponse> items = (query == null ?
-                employeeRepository.findAll(pageable) :
-                employeeRepository.findAllByFullNameContaining(query, pageable)).map(
-                        Mapper::mapEmployeeToResponse
-        ).stream().toList();
+
+        List<EmployeeResponse> items = null;
+        if (query != null && role != null){
+            items = employeeRepository.findAllByFullNameContainingAndRole(
+                    query, pageable, role
+            ).map(Mapper::mapEmployeeToResponse).stream().toList();
+        }else if (role != null){
+            items = employeeRepository.findAllByRole(
+                    role, pageable
+            ).map(Mapper::mapEmployeeToResponse).stream().toList();
+        } else if (query != null) {
+            items = employeeRepository.findAllByFullNameContaining(
+                    query, pageable
+            ).map(Mapper::mapEmployeeToResponse).stream().toList();
+        } else {
+            items = employeeRepository.findAll(pageable)
+                    .map(Mapper::mapEmployeeToResponse).stream().toList();
+        }
+
         return new EmployeesPageResponse(
-                items.size(),
+                employeeRepository.count(),
                 items
         );
     }

@@ -156,9 +156,7 @@ public class Mapper {
     public static Group mapRequestToGroup(GroupRequest request, Set<Discipline> assignedDisciplines){
         return new Group(
                 request.name(),
-                request.groupNumber() / 100,
-                request.groupNumber() % 10,
-                request.groupNumber() / 10 % 10 == 7,
+               request.groupNumber(),
                 assignedDisciplines
         );
     }
@@ -171,8 +169,9 @@ public class Mapper {
 
     public static GroupResponse mapGroupToResponse(Group group){
         return new GroupResponse(
+                group.getId(),
                 group.getName(),
-                group.getCourse() * 100 + (group.isDistanceLearning() ? 7 : 1) * 10 + group.getGroupNumber(),
+                group.getGroupNumber(),
                 group.getDisciplines().stream().map(
                         Mapper::mapDisciplineToResponse
                 ).toList()

@@ -37,7 +37,7 @@ public interface ApprovalRepository extends CrudRepository<Approval, Long> {
 
     boolean existsByKindAndStatusAndAfter(Kind kind, Status status, ApprovalData after);
 
-    long countByKind(Kind kind);
+    long countByKindAndStatus(Kind kind, Status status);
 
     List<Approval> findAllByStatus(Status status);
 

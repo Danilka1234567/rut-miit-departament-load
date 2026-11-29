@@ -1,6 +1,7 @@
 package project.controllers;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,6 +14,7 @@ import project.model.services.EmployeeApprovalService;
 import project.model.services.EmployeeService;
 
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
@@ -23,11 +25,17 @@ public class EmployeeController {
     private final EmployeeApprovalService employeeApprovalService;
 
     @GetMapping()
+    @PreAuthorize("hasAnyRole('" + UserRole.Values.ADMIN + "','" + UserRole.Values.UMR + "')")
     public ResponseEntity<EmployeesPageResponse> getEmployeesPage(
             @RequestParam(defaultValue = "10") int limit,
             @RequestParam(defaultValue = "0") int offset,
-            @RequestParam(required = false) String query){
-        EmployeesPageResponse responseBody = employeeService.getEmployeesPage(query, limit, offset);
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String role){
+
+        EmployeesPageResponse responseBody = employeeService.getEmployeesPage(
+                query, limit, offset, role != null ? UserRole.fromString(role) : null
+        );
+        log.info("GET api/v1/users , responseBody length: " + responseBody.employees().size());
         return ResponseEntity.ok(responseBody);
     }
 

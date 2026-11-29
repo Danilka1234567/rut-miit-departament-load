@@ -95,13 +95,15 @@ public class DisciplineService {
         int pageNumber = safeOffset / safeLimit;
         Pageable pageable = PageRequest.of(pageNumber, safeLimit);
 
+        long totalCount = disciplineRepository.count();
+
         List<DisciplineResponse> items = (query == null ?
                 disciplineRepository.findAll(pageable) :
                 disciplineRepository.findAllByNameContaining(query, pageable))
                 .map(Mapper::mapDisciplineToResponse).stream().toList();
 
         return new DisciplinePageResponse(
-                items.size(),
+                totalCount,
                 items
         );
     }
@@ -121,6 +123,10 @@ public class DisciplineService {
 
     protected List<Discipline> getAllDisciplines(){
         return disciplineRepository.findAll();
+    }
+
+    protected List<Discipline> getAllDisciplines(Semester semester){
+        return disciplineRepository.findAllBySemester(semester);
     }
 
     protected List<Discipline> getDisciplines(List<Long> disciplineIds){

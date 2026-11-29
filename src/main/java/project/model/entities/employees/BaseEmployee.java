@@ -59,8 +59,9 @@ public abstract class BaseEmployee extends BaseEntity implements UserDetails {
     private List<Approval> approvals = new ArrayList<>();
 
     @Getter(AccessLevel.NONE)
+    @Enumerated(EnumType.STRING)
     @Column(name = "role", insertable = false, updatable = false)
-    private String role;
+    private UserRole role;
 
     public BaseEmployee(){
         super();

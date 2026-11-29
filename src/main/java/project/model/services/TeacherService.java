@@ -400,8 +400,7 @@ public class TeacherService {
     }
 
 
-    public List<TeacherDisciplineResponse> getAllDisciplines(UserDetails userDetails){
-        Teacher teacher = getTeacher(userDetails);
+    private List<TeacherDisciplineResponse> getAllDisciplines(Teacher teacher){
         return disciplineService.getAllDisciplines().stream().map(
                 discipline -> new TeacherDisciplineResponse(
                         discipline.getId(),
@@ -410,5 +409,13 @@ public class TeacherService {
                         discipline.getTeacher() == null
                 )
         ).toList();
+    }
+
+    public List<TeacherDisciplineResponse> getAllDisciplines(UserDetails userDetails){
+        return getAllDisciplines(getTeacher(userDetails));
+    }
+
+    public List<TeacherDisciplineResponse> getAllDisciplines(Long teacherId){
+        return getAllDisciplines(getTeacher(teacherId));
     }
 }

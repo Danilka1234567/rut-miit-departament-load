@@ -17,20 +17,16 @@ import java.util.Set;
 public class Group extends BaseEntity {
 
     private String name;
-    private int course;
     private int groupNumber;
-    private boolean isDistanceLearning;
 
     @ManyToMany(mappedBy = "groups")
     private Set<Discipline> disciplines = new HashSet<>();
 
-    public Group(@NonNull String name, int course, int groupNumber, boolean isDistanceLearning,
+    public Group(@NonNull String name, int groupNumber,
                  Set<Discipline> disciplines) {
         super();
         this.name = name;
-        this.course = course;
         this.groupNumber = groupNumber;
-        this.isDistanceLearning = isDistanceLearning;
         if (disciplines != null)
             this.disciplines = disciplines;
     }
@@ -43,8 +39,7 @@ public class Group extends BaseEntity {
         if (group.getId() != null && id != null)
             return Objects.equals(group.getId(), id);
 
-        return course == group.course && groupNumber == group.groupNumber
-                && isDistanceLearning == group.isDistanceLearning && Objects.equals(name, group.name);
+        return  groupNumber == group.groupNumber && Objects.equals(name, group.name);
     }
 
     @Override
@@ -53,6 +48,6 @@ public class Group extends BaseEntity {
         if (id != null)
             return id.hashCode();
 
-        return Objects.hash(name, course, groupNumber, isDistanceLearning);
+        return Objects.hash(name, groupNumber);
     }
 }

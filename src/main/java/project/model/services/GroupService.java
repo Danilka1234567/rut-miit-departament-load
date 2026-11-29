@@ -1,6 +1,7 @@
 package project.model.services;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.DoubleStream;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class GroupService{
@@ -58,7 +60,7 @@ public class GroupService{
         Group groupFromDb = getGroup(id);
 
         String groupName = request.name() != null ? request.name() : groupFromDb.getName();
-        int groupNumber = request.groupNumber() != null ? request.groupNumber() : groupFromDb.getGroupNumber();
+
         Set<Discipline> assignedDisciplines = groupFromDb.getDisciplines();
 
         if (request.assignedDisciplinesIds() != null)
@@ -67,9 +69,18 @@ public class GroupService{
                 )
             );
 
-        groupFromDb.setGroupNumber(groupNumber);
+        if (request.groupNumber() != null){
+            groupFromDb.setGroupNumber(request.groupNumber());
+        }
+
         groupFromDb.setName(groupName);
         groupFromDb.setDisciplines(assignedDisciplines);
+
+        if (request.assignedDisciplinesIds() != null){
+            for (Discipline discipline : groupFromDb.getDisciplines()){
+                discipline.addGroup(groupFromDb);
+            }
+        }
     }
 
     @Transactional
@@ -89,7 +100,13 @@ public class GroupService{
             );
         }
 
-        groupRepository.save(Mapper.mapRequestToGroup(groupRequest, assignedDisciplines));
+
+        Group group = groupRepository.save(Mapper.mapRequestToGroup(groupRequest, assignedDisciplines));
+        if (assignedDisciplines != null) {
+            for (Discipline discipline : assignedDisciplines) {
+                discipline.addGroup(group);
+            }
+        }
     }
 
     private void validateExistence(Long id){
@@ -108,16 +125,20 @@ public class GroupService{
         groupRepository.deleteById(id);
     }
 
-    public GroupsPageResponse findAllGroups(String query, int limit, int offset){
+    public GroupsPageResponse findAllGroups(String query, int limit, int offset) {
         int safeLimit = Math.max(limit, 1);
         int safeOffset = Math.max(offset, 0);
-        int pageSize = safeOffset / safeLimit;
-        Pageable pageable = PageRequest.of(pageSize, safeOffset);
 
-        Page<Group> page = query == null ? groupRepository.findAll(pageable) :
-                groupRepository.findByNameContaining(query, pageable);
+        int pageIndex = safeOffset / safeLimit;
+        int pageSize = safeLimit;
 
-        List<GroupResponse> items = page.map(Mapper::mapGroupToResponse).stream().toList();
+        Pageable pageable = PageRequest.of(pageIndex, pageSize);
+
+        Page<Group> page = query == null
+                ? groupRepository.findAll(pageable)
+                : groupRepository.findByNameContaining(query, pageable);
+
+        List<GroupResponse> items = page.map(Mapper::mapGroupToResponse).getContent();
 
         return new GroupsPageResponse(
                 items.size(),

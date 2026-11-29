@@ -14,6 +14,7 @@ import project.model.services.GroupService;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("api/v1/groups")
 @PreAuthorize("hasRole('" + UserRole.Values.UMR + "')")
 public class GroupController {
 

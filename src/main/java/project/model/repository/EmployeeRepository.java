@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import project.model.entities.employees.BaseEmployee;
 import project.model.entities.employees.Teacher;
 import project.model.entities.enums.Status;
+import project.model.entities.enums.UserRole;
 import project.model.vo.Email;
 import project.model.vo.PhoneNumber;
 
@@ -22,5 +23,6 @@ public interface EmployeeRepository extends JpaRepository<BaseEmployee, Long> {
 
     Page<BaseEmployee> findAllByFullNameContaining(String query, Pageable pageable);
 
-
+    Page<BaseEmployee> findAllByFullNameContainingAndRole(String query, Pageable pageable, UserRole role);
+    Page<BaseEmployee> findAllByRole(UserRole role, Pageable pageable);
 }

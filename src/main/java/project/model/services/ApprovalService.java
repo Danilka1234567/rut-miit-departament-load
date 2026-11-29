@@ -100,7 +100,7 @@ public class ApprovalService {
                                                   Collection<? extends GrantedAuthority> authorities){
         int safeLimit = Math.max(limit, 1);
         int safeOffset = Math.max(offset, 0);
-        approveAll();
+
         int pageSize = safeOffset / safeLimit;
         Pageable pageable = PageRequest.of(pageSize, safeLimit);
 
@@ -127,20 +127,34 @@ public class ApprovalService {
 
         BaseEmployee employee =  employeeService.getEmployee(new Email(userDetails.getUsername()));
 
-        long userCreateCount = approvalRepository.countByKind(
-                employee.getRole() == UserRole.DEAN ? Kind.USER_CREATE : Kind.DISCIPLINE_CREATE
+        long createCount = approvalRepository.countByKindAndStatus(
+                employee.getRole() == UserRole.DEAN ?
+                        Kind.USER_CREATE : Kind.DISCIPLINE_CREATE,
+                Status.PENDING
                 );
-        long userDeleteCount = approvalRepository.countByKind(employee.getRole() == UserRole.DEAN ?
-                Kind.USER_DELETE : Kind.DISCIPLINE_DELETE);
-        long userUpdateCount = approvalRepository.countByKind(employee.getRole() == UserRole.DEAN ?
-                Kind.USER_UPDATE : Kind.DISCIPLINE_UPDATE);
+        long deleteCount = approvalRepository.countByKindAndStatus(
+                employee.getRole() == UserRole.DEAN ?
+                Kind.USER_DELETE : Kind.DISCIPLINE_DELETE,
+                Status.PENDING
+        );
+        long updateCount = approvalRepository.countByKindAndStatus(
+                employee.getRole() == UserRole.DEAN ?
+                Kind.USER_UPDATE : Kind.DISCIPLINE_UPDATE,
+                Status.PENDING
+        );
 
+        if (employee.getRole() == UserRole.DEAN){
+            createCount += approvalRepository.countByKindAndStatus(
+                Kind.AVAILABLE_DISCIPLINE_CHANGE,
+                Status.PENDING
+            );
+        }
         return new ApprovalsCounterResponse(
-                userCreateCount + userDeleteCount + userUpdateCount,
+                createCount + deleteCount + updateCount,
                 List.of(
-                        new ApprovalsCounterResponse.KindCounter(Kind.USER_CREATE.name(), userCreateCount),
-                        new ApprovalsCounterResponse.KindCounter(Kind.USER_DELETE.name(), userDeleteCount),
-                        new ApprovalsCounterResponse.KindCounter(Kind.USER_UPDATE.name(), userUpdateCount)
+                        new ApprovalsCounterResponse.KindCounter(Kind.USER_CREATE.name(), createCount),
+                        new ApprovalsCounterResponse.KindCounter(Kind.USER_DELETE.name(), deleteCount),
+                        new ApprovalsCounterResponse.KindCounter(Kind.USER_UPDATE.name(), updateCount)
                 )
         );
     }

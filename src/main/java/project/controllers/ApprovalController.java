@@ -63,7 +63,7 @@ public class ApprovalController {
 
     @GetMapping("/count")
     public ResponseEntity<ApprovalsCounterResponse> getApprovalsCount(@AuthenticationPrincipal UserDetails userDetails){
-        log.info("called api/v1/approvals/count");
+        log.info("GET api/v1/approvals/count");
         ApprovalsCounterResponse responseBody = approvalService.getApprovalsCount(userDetails);
         return ResponseEntity.ok(responseBody);
     }
